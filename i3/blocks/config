@@ -27,13 +27,13 @@
 command=/usr/libexec/i3blocks/$BLOCK_NAME
 markup=none
 
-color=#959ca1
+color=#ffffff
 align=center
-separator_block_width=24
+separator_block_width=40
 border_top=0
 border_left=0
 border_right=0
-border_bottom=3
+border_bottom=0
 
 [updates]
 command=checkupdates | wc -l | awk '{print $1 "\n"} $1 {print "#AAAA00"}'
@@ -60,22 +60,6 @@ label=
 instance=mem
 interval=1
 
-# Disk usage
-#
-# The directory defaults to $HOME if the instance is not specified.
-# The script may be called with a optional argument to set the alert
-# (defaults to 10 for 10%).
-[disk]
-label=   /root
-instance=/
-interval=30
-separator=false
-
-[disk]
-label=/data
-instance=/data
-interval=30
-
 # Network interface monitoring
 #
 # If the instance is not specified, use the interface used for default route.
@@ -87,7 +71,6 @@ separator=false
 
 [bandwidth -i  -o ]
 interval=1
-min_width=:99.9M :99.9M
 
 # Battery indicator
 #
@@ -108,8 +91,15 @@ interval=1
 # Date Time
 #
 [time]
+label=  
+command=sh -c 'TZ="America/Toronto" date "+%R %Z"'
+interval=1
+border=#666666
+separator=false
+
+[time]
 label=  
-command=date '+%a %F %l:%M%P'
+command=date '+%a %F %R'
 interval=1
 border=#aaaaaa
 
