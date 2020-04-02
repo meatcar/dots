@@ -53,10 +53,10 @@
   (load-theme (me/get-theme dark) t))
 
 (setq doom-theme (me/get-theme)
-      doom-font (font-spec :family "Iosevka SS07" :size 14)
+      doom-font (font-spec :family "Go Mono" :size 12)
       doom-serif-font (font-spec :family "Go Mono")
-      doom-variable-pitch-font (font-spec :family (if IS-WINDOWS-WSL "Inter" "Bitter") :size 15)
-      doom-big-font (font-spec :family "Iosevka SS07" :size 20))
+      doom-variable-pitch-font (font-spec :family (if IS-WINDOWS-WSL "Inter" "Bitter") :size 14)
+      doom-big-font (font-spec :family "Go Mono" :size 20))
 
 (setq custom-file (concat doom-private-dir "custom.el")
       display-line-numbers-type nil
@@ -93,10 +93,11 @@
 (with-eval-after-load 'evil
   (evil-set-initial-state 'deft-mode 'emacs))
 
+(setq mixed-pitch-set-height t)
 (after! mixed-pitch
   (add-to-list 'mixed-pitch-fixed-pitch-faces 'org-done)
   (add-to-list 'mixed-pitch-fixed-pitch-faces 'org-ellipsis))
-(add-hook 'text-mode-hook        'mixed-pitch-mode)
+(add-hook 'text-mode-hook        #'mixed-pitch-mode)
 (add-hook 'yaml-mode-hook        (lambda () (mixed-pitch-mode -1)))
 (add-hook 'git-commit-mode-hook  (lambda () (mixed-pitch-mode -1)))
 (add-hook 'xml-mode-hook         (lambda () (mixed-pitch-mode -1)))
