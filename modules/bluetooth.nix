@@ -7,7 +7,7 @@
     enable = true;
     package = pkgs.bluez;
     powerOnBoot = false;
-    hsphfpd.enable = !config.services.pipewire.wireplumber.enable; # conflicts
+    # hsphfpd.enable = !config.services.pipewire.wireplumber.enable; # conflicts
   };
 
   hardware.pulseaudio = {
