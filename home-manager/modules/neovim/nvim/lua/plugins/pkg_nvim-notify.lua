@@ -1,7 +1,6 @@
 return {
   {
     'rcarriga/nvim-notify',
-    event = me.o.events.verylazy,
     keys = {
       {
         '<leader>vnd',
@@ -15,7 +14,7 @@ return {
     },
     init = function()
       require('which-key').add({ '<leader>vn', group = 'notifications' })
-      vim.notify = vim.schedule_wrap(require 'notify')
+      vim.notify = vim.schedule_wrap(function(...) return require('notify')(...) end)
     end,
     opts = {
       background_colour = '#000000',
