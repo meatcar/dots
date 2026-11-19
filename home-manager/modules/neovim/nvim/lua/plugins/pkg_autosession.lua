@@ -6,8 +6,8 @@ return {
     keys = {
       { '<leader>vss', '<cmd>AutoSession save<CR>',          desc = 'Save' },
       { '<leader>vsd', '<cmd>AutoSession delete<CR>',        desc = 'Delete' },
-      { '<leader>vsA', '<cmd>Autosession deletePicker<CR>',  desc = 'Pick to delete' },
-      { '<leader>vsa', '<cmd>Autosession search<CR>',        desc = 'Pick to restore' },
+      { '<leader>vsA', '<cmd>AutoSession deletePicker<CR>',  desc = 'Pick to delete' },
+      { '<leader>vsa', '<cmd>AutoSession search<CR>',        desc = 'Pick to restore' },
       { '<leader>vsp', '<cmd>AutoSession purgeOrphaned<CR>', desc = 'Purge non-existing' },
     },
     init = function()
