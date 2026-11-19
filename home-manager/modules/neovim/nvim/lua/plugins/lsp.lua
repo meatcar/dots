@@ -1,10 +1,18 @@
 local keymaps = require 'core/keymaps'
 
 local signs = { Error = '󰅚', Warn = '', Hint = '󰌶', Info = '󰋽' }
+local sign_text, sign_numhl = {}, {}
 for type, icon in pairs(signs) do
-  local hl = ('DiagnosticSign%s'):format(type)
-  vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
+  local severity = vim.diagnostic.severity[type:upper()]
+  sign_text[severity] = icon
+  sign_numhl[severity] = 'DiagnosticSign' .. type
 end
+vim.diagnostic.config {
+  signs = { text = sign_text, numhl = sign_numhl },
+  virtual_lines = false,
+  virtual_text = true,
+  update_in_insert = true,
+}
 
 return {
   {
@@ -138,19 +146,6 @@ return {
       { '<leader>lr', '<Cmd>Trouble lsp_references toggle<CR>', desc = 'References' },
     },
     opts = {},
-  },
-
-  {
-    'https://git.sr.ht/~whynothugo/lsp_lines.nvim',
-    event = me.o.events.buf_early,
-    config = function()
-      require('lsp_lines').setup()
-      vim.diagnostic.config {
-        virtual_lines = false,
-        virtual_text = true,
-        update_in_insert = true,
-      }
-    end,
   },
 
   {
