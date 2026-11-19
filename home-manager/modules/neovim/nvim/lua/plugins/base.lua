@@ -165,16 +165,6 @@ return {
     end,
   },
 
-  { -- easy commenting with gcc
-    'numToStr/Comment.nvim',
-    keys = {
-      { "gc", mode = { 'n', 'v' } },
-      { "gb", mode = { 'n', 'v' } },
-    },
-    main = 'Comment',
-    opts = {},
-  },
-
   { -- quickly delete multiple buffers based on the conditions provided
     'kazhala/close-buffers.nvim',
     cmd = { 'BDelete', 'BWipeout' },
