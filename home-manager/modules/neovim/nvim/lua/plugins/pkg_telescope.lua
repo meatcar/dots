@@ -1,6 +1,16 @@
 return {
   { 'nvim-telescope/telescope-fzf-native.nvim',    build = 'make' },
   { 'nvim-telescope/telescope-smart-history.nvim', dependencies = 'kkharji/sqlite.lua' },
+  {
+    'nvim-telescope/telescope-ui-select.nvim',
+    init = function()
+      ---@diagnostic disable-next-line: duplicate-set-field
+      vim.ui.select = function(...)
+        require('telescope').load_extension 'ui-select'
+        return vim.ui.select(...)
+      end
+    end,
+  },
 
   { -- a fuzzy completion engine
     'nvim-telescope/telescope.nvim',
@@ -100,6 +110,7 @@ return {
             override_file_sorter = true,    -- override the file sorter
             case_mode = 'smart_case',       -- or "ignore_case" or "respect_case" the default case_mode is "smart_case"
           },
+          ['ui-select'] = { require('telescope.themes').get_dropdown() },
         },
       }
       require('telescope').load_extension 'fzf'
