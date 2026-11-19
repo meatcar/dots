@@ -15,7 +15,7 @@ return {
   },
   { 'neomutt/neomutt.vim',       ft = 'mail' },
   { 'pantharshit00/vim-prisma',  ft = 'prisma' },
-  { 'nathangrigg/vim-beancount', ft = { '*.bean', '*.beancount' } },
+  { 'nathangrigg/vim-beancount', ft = 'beancount' },
 
   {
     'mattn/emmet-vim',
@@ -40,7 +40,7 @@ return {
 
   {
     'jceb/vim-orgmode',
-    ft = '*.org',
+    ft = 'org',
     dependencies = { 'inkarkat/vim-SyntaxRange', ft = 'org' },
   },
 
