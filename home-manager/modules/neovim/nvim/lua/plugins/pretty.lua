@@ -1,9 +1,11 @@
 return {
   { -- respect Freedesktop Dark-mode standard
-    'darkman.nvim',
+    '4e554c4c/darkman.nvim',
     event = 'VimEnter',
-    cond = function()
+    -- NOTE: needs the Go binary from the Nix build, a git clone does not work
+    enabled = function()
       return vim.fn.has 'mac' ~= 1 -- darkman is a Linux-only DBus daemon
+        and vim.fn.isdirectory(vim.fn.stdpath 'data' .. '/site/pack/hm/opt/darkman.nvim') == 1
     end,
     opts = {}
   },

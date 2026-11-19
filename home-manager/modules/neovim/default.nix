@@ -20,11 +20,18 @@
     # init via --cmd instead of writing to ~/.config/nvim/init.lua
     sideloadInitLua = true;
 
+    # NOTE: optional, so only lazy.nvim loads them (its dev.path points at pack/hm/opt)
     plugins = with pkgs.vimPlugins; [
-      sqlite-lua
+      {
+        plugin = sqlite-lua;
+        optional = true;
+      }
       # TODO: try again. for some reason the bash parser throws errors
       # nvim-treesitter.withAllGrammars
-      (pkgs.callPackage (import ./darkman-nvim.nix) { })
+      {
+        plugin = pkgs.callPackage (import ./darkman-nvim.nix) { };
+        optional = true;
+      }
     ];
 
     extraPackages = with pkgs; [
@@ -76,7 +83,6 @@
     in
     {
       "nvim/lib/libparinfer_rust.so".source = "${pkgs.parinfer-rust}/lib/libparinfer_rust.${soExt}";
-      "nvim/lib/libsqlite3.so".source = "${pkgs.sqlite.out}/lib/libsqlite3.${soExt}";
       # "nvim/lib/nvim-treesitter".source = "${pkgs.vimPlugins.nvim-treesitter.withAllGrammars}";
     };
 
