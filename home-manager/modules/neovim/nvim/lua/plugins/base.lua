@@ -34,7 +34,6 @@ return {
   },
   { 'Konfekt/FastFold',                lazy = false }, -- speed up folding for big files
   { 'aymericbeaumet/symlink.vim',      lazy = false }, -- follow symlinks
-  { 'ConradIrwin/vim-bracketed-paste', lazy = false }, -- better paste in supported terminals
   { 'jghauser/mkdir.nvim',             lazy = false }, -- create directory when :e unknown/paths
 
   {

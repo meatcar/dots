@@ -1,5 +1,4 @@
 return {
-  'nvim-lua/popup.nvim',
   { 'nvim-telescope/telescope-fzf-native.nvim',    build = 'make' },
   { 'nvim-telescope/telescope-smart-history.nvim', dependencies = 'kkharji/sqlite.lua' },
 
