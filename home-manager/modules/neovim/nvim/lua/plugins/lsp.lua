@@ -113,6 +113,15 @@ return {
         on_attach = on_attach,
       })
 
+      -- TODO: remove when nvim includes fix: async root_dir start errors on wiped buffer
+      -- see https://github.com/neovim/neovim/pull/42488
+      local lsp_start = vim.lsp.start
+      ---@diagnostic disable-next-line: duplicate-set-field
+      vim.lsp.start = function(config, opts)
+        if opts and opts.bufnr and not vim.api.nvim_buf_is_valid(opts.bufnr) then return end
+        return lsp_start(config, opts)
+      end
+
       for server, config in pairs(servers) do
         vim.lsp.config(server, config)
         vim.lsp.enable(server)
