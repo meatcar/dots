@@ -157,7 +157,7 @@ return {
     'cshuaimin/ssr.nvim',
     keys = {
       {
-        '<leader>sr',
+        '<leader>sR',
         function()
           require('ssr').open()
         end,

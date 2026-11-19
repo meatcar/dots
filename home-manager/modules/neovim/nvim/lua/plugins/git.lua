@@ -178,7 +178,7 @@ return {
     cmd = { 'DiffviewOpen', 'DiffviewFileHistory' },
     keys = {
       { '<leader>gd', '<cmd>DiffviewOpen<CR>',          desc = 'Diff repo' },
-      { '<leader>gh', '<cmd>DiffviewFileHistory %<CR>', desc = 'History of file' },
+      { '<leader>gH', '<cmd>DiffviewFileHistory %<CR>', desc = 'History of file' },
       { '<leader>gB', '<cmd>DiffviewFileHistory<CR>',   desc = 'History of branch' },
     },
     opts = {
