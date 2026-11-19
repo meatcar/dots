@@ -132,13 +132,12 @@ return {
   {
     -- show all LSP errors
     'folke/trouble.nvim',
+    cmd = 'Trouble',
     keys = {
-      { '<leader>ol', '<Cmd>TroubleToggle<CR>',                desc = 'LSP List' },
-      { '<leader>lr', '<Cmd>TroubleToggle lsp_references<CR>', desc = 'References' },
+      { '<leader>ol', '<Cmd>Trouble diagnostics toggle<CR>',    desc = 'LSP List' },
+      { '<leader>lr', '<Cmd>Trouble lsp_references toggle<CR>', desc = 'References' },
     },
-    opts = {
-      use_lsp_diagnostic_signs = false,
-    },
+    opts = {},
   },
 
   {
