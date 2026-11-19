@@ -184,10 +184,9 @@ return {
   {
     'j-hui/fidget.nvim',
     event = me.o.events.verylazy,
-    tag = 'legacy',
     opts = {
-      text = { spinner = 'dots' },
-      window = { blend = 0 }
+      progress = { display = { progress_icon = { pattern = 'dots' } } },
+      notification = { window = { winblend = 0 } },
     },
   },
 
