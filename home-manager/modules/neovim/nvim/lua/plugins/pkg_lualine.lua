@@ -153,8 +153,6 @@ return {
 
     -- require('tabline').setup { enable = false }
 
-    vim.cmd [[autocmd me ColorScheme * lua require('lualine').setup()]]
-
     return require('lualine').setup {
       options = {
         theme = 'auto',
