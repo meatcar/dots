@@ -17,7 +17,10 @@
           enable = true;
           package = pkgsUnstable.oxfmt;
         };
-        programs.shfmt.enable = true;
+        programs.shfmt = {
+          enable = true;
+          indent_size = 2;
+        };
         programs.shellcheck = {
           enable = true;
           excludes = [
