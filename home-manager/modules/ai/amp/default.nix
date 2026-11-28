@@ -42,6 +42,17 @@ in
 {
   imports = [ ./desktop.nix ];
 
+  options.me.amp.agents = lib.mkOption {
+    type = lib.types.path;
+    default = pkgs.writeText "AGENTS.md" ''
+      # Placeholder
+
+      This build has no private Amp guidance. It is kept in 1Password as the
+      document `amp AGENTS.md` and installed from `crypt/amp-AGENTS.md`.
+    '';
+    description = "Global Amp guidance installed at ~/.config/amp/AGENTS.md.";
+  };
+
   options.me.amp.profiles = lib.mkOption {
     default = { };
     description = "Isolated Amp profiles and optional background runners.";
@@ -103,6 +114,8 @@ in
 
     # NOTE: lets git and Nix fetch private repos hosted on Amp.
     programs.git.settings.credential."https://ampcode.com/".helper = "!amp git-credential-helper";
+
+    xdg.configFile."amp/AGENTS.md".source = config.me.amp.agents;
 
     home.packages = builtins.attrValues wrappers;
     systemd.user.services = lib.mapAttrs' (

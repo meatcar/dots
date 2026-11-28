@@ -41,6 +41,10 @@
               echo "ERROR: `op` command missing, can't import secrets" >&2
             fi
           fi
+          if [ ! -f crypt/amp-AGENTS.md ] && which op >/dev/null 2>&1; then
+            echo "WARN: importing Amp AGENTS.md from 1password"
+            op document get 'amp AGENTS.md' --out-file crypt/amp-AGENTS.md
+          fi
         '';
       };
     };

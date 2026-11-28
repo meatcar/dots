@@ -197,7 +197,15 @@ class AccountsTest(unittest.TestCase):
                     ("work", "work", "shared"),
                 ):
                     if agents:
-                        (paths["config"] / "AGENTS.md").write_text(agents)
+                        agents_file = paths["config"] / "AGENTS.md"
+                        if symlinks:
+                            # NOTE: home-manager links AGENTS.md into /nix/store.
+                            source = base / "store-AGENTS.md"
+                            source.write_text(agents)
+                            agents_file.unlink(missing_ok=True)
+                            agents_file.symlink_to(source)
+                        else:
+                            agents_file.write_text(agents)
                     launcher.write_text(account_script(account, probe))
                     result = subprocess.run(
                         ["sh", str(launcher), account, "17", "two words", ""],
