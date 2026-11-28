@@ -26,6 +26,9 @@
       quit-after-last-window-closed = false;
       shell-integration-features = true;
       gtk-single-instance = true;
+      # NOTE: io_uring waits count as iowait and trip netdata's iowait alarm.
+      # see https://github.com/ghostty-org/ghostty/discussions/9474
+      async-backend = "epoll";
     };
   };
 }
