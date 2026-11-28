@@ -9,6 +9,7 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 hotkey-overlay { skip-at-startup; }
 // dms owns cursor, keyboard, touchpad, mouse, gaps, radius, colors: see dms/*.kdl
 input {
+    trackball { accel-profile "flat"; }
     trackpoint { accel-profile "flat"; }
     focus-follows-mouse max-scroll-amount="10%"
 }
