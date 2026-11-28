@@ -226,6 +226,7 @@
       ".cache/nix"
       ".cache/nixpkgs-review"
       ".aws"
+      ".android" # adb host key; unpersisted, the phone must re-pair after every boot
       ".infisical"
       ".railway"
 
