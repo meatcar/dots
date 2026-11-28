@@ -76,7 +76,10 @@ in
     enable = true;
     enableAnalyticsReporting = false;
     package = netdata;
-    extraNdsudoPackages = [ pkgs.smartmontools ];
+    extraNdsudoPackages = [
+      pkgs.nvme-cli
+      pkgs.smartmontools
+    ];
     config = {
       # disk backlog is meaningless on NVMe/dm; stock alert is silent but
       # still flaps constantly, tripping cloud's misconfigured-alert detector.
