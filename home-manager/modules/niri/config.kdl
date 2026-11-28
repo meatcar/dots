@@ -216,10 +216,8 @@ window-rule {
     }
 }
 window-rule {
-    // Firefox / Zen PiP
-    match title="^Picture-in-Picture$"
-    // Vivaldi
-    match title="^Picture in Picture$"
+    // Firefox / Zen / Vivaldi / Chrome
+    match title="^[Pp]icture.in.[Pp]icture$"
     open-floating true
     default-floating-position relative-to="bottom" x=0 y=0
 }
