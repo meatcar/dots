@@ -46,15 +46,12 @@ in
           backend = "ssh";
           key = config.programs.git.settings.user.signingKey;
           backends.ssh = {
-            # FIXME: hardcoded app path; check pkgs._1password-gui darwin support later
-            program =
-              if pkgs.stdenv.isDarwin then
-                "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
-              else
-                "${lib.getExe' config.programs._1password-gui.package "op-ssh-sign"}";
+            program = config.programs.git.settings.gpg.ssh.program;
+            allowed-signers = config.programs.git.settings.gpg.ssh.allowedSignersFile;
           };
         };
-        git.sign-on-push = config.me.signing.enable;
+        # NOTE: jj 0.47 defaults this to none(); "~signed() & mine()" is what git.sign-on-push = true migrated to.
+        revsets.git-sign-on-push = lib.mkIf config.me.signing.enable "~signed() & mine()";
         # Settings from https://oppi.li/posts/configuring_jujutsu/
         template-aliases = {
           "format_timestamp(timestamp)" = "timestamp.ago()";

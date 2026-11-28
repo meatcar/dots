@@ -30,9 +30,6 @@ let
 in
 {
   home.packages = [ op-request ];
-  programs.git.settings."gpg \"ssh\"" = {
-    program = "${lib.getExe' config.programs._1password-gui.package "op-ssh-sign"}";
-  };
   systemd.user.services."1password" = {
     Unit = {
       Description = "1Password Tray";

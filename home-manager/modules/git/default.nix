@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -13,10 +14,28 @@ let
     #
     # What, Why, not how.
     #'';
+  alipesEmail = "denysp@alipes.com";
+  signerEmails = lib.unique [
+    config.me.identity.email
+    config.me.identity.jjEmail
+    alipesEmail
+  ];
+  allowedSigners = pkgs.writeText "allowed_signers" ''
+    ${lib.concatStringsSep "," signerEmails} namespaces="git" ${config.me.signing.key}
+  '';
+  prePushSigned = pkgs.writeShellApplication {
+    name = "git-pre-push-signed";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnused
+    ];
+    text = builtins.readFile ./pre-push-signed.sh;
+  };
 in
 {
   imports = [
     ../me.nix
+    ../1password/packages.nix
     ../mr
     ./repos
     ./lazygit.nix
@@ -32,9 +51,22 @@ in
 
       gpg = {
         format = "ssh";
+        ssh = {
+          # FIXME: hardcoded app path; check pkgs._1password-gui darwin support later
+          program =
+            if pkgs.stdenv.isDarwin then
+              "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+            else
+              lib.getExe' config.programs._1password-gui.package "op-ssh-sign";
+          allowedSignersFile = "${allowedSigners}";
+        };
       };
       commit = {
         gpgsign = config.me.signing.enable;
+      };
+      hook.require-signed = lib.mkIf config.me.signing.enable {
+        event = "pre-push";
+        command = lib.getExe prePushSigned;
       };
     };
     includes = [
@@ -43,7 +75,7 @@ in
       {
         condition = "gitdir:~/git/hub/alipes/**";
         contents = {
-          user.email = "denysp@alipes.com";
+          user.email = alipesEmail;
         };
       }
       {
