@@ -32,6 +32,7 @@
     ../../modules/quadlet
     # ../../modules/fingerprint
     ../../modules/1password
+    ../../modules/bitwarden
     ../../modules/printing
     # ../../modules/opensnitch
     ../../modules/steam

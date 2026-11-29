@@ -219,11 +219,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794773061,
-        "narHash": "sha256-t953LKOHHHgRE+IbcJBvyuYSg2cq3cBQLKdntnw17k4=",
+        "lastModified": 1795721580,
+        "narHash": "sha256-e+mTdWEYW6cpr6GQ7jzxIAt39oPVT41q3EB/5QzyuJo=",
         "ref": "refs/heads/main",
-        "rev": "28c075decd23060022675a032f0461ab4500aea5",
-        "revCount": 27,
+        "rev": "331f34867aa81300877713ccf4e5bded1bffb71c",
+        "revCount": 29,
         "type": "git",
         "url": "ssh://git@github.com/meatcar/bw-broker"
       },

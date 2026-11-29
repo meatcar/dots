@@ -6,6 +6,7 @@
     enable = true;
     email = "denysp@alipes.com";
     unlockTimeout = 900;
+    systemUnlock = true;
   };
 
   # TODO: move to a gtk/gnome package. Needed for pinentry-gnome3
