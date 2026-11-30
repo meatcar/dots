@@ -22,7 +22,7 @@ space_audit_edge() {
     {
       "${SPACE_AUDIT_AMP}" threads continue "${SPACE_AUDIT_THREAD}" -ox \
         "netdata alert btrfs_space_audit is ${1}: ${2} at ${3} used. Run one space audit cycle as described in this thread's saved schedule prompt (get_schedule)." \
-        >>"${STATE_DIR}/space-audit.log" 2>&1 ||
+        </dev/null >>"${STATE_DIR}/space-audit.log" 2>&1 ||
         echo "netdata-notify: space audit trigger failed, see ${STATE_DIR}/space-audit.log" >&2
     } &
     ;;
