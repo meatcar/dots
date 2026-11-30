@@ -1,3 +1,4 @@
+import itertools
 import json
 import os
 from pathlib import Path
@@ -116,14 +117,21 @@ class AccountsTest(unittest.TestCase):
                 env[f"XDG_{kind}_HOME"] = str(base / kind.lower())
             launcher = base / "launcher.sh"
             launcher.write_text(account_script("personal", "ssh"))
-            for host, proxy in (
-                ("github.com", None),
-                ("qemu:system/test", "libvirt-ssh-proxy"),
-                ("vsock/3", "systemd-ssh-proxy"),
+            launcher.chmod(0o700)
+            # NOTE: git credential helpers start one account inside another.
+            nested = base / "nested.sh"
+            nested.write_text(account_script("work", launcher))
+            for script, (host, proxy) in itertools.product(
+                (launcher, nested),
+                (
+                    ("github.com", None),
+                    ("qemu:system/test", "libvirt-ssh-proxy"),
+                    ("vsock/3", "systemd-ssh-proxy"),
+                ),
             ):
-                with self.subTest(host=host):
+                with self.subTest(script=script.name, host=host):
                     result = subprocess.run(
-                        ["sh", str(launcher), "-G", host],
+                        ["sh", str(script), "-G", host],
                         text=True,
                         capture_output=True,
                         env=env,

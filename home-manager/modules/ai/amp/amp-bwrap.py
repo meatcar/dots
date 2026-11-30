@@ -14,6 +14,10 @@ SSH_FRAGMENTS = (
 def main():
     arguments = sys.argv[1:]
     mounts = []
+    mounted = {
+        line.split()[4]
+        for line in Path("/proc/self/mountinfo").read_text().splitlines()
+    }
     with ExitStack() as sources:
         for line in Path("/etc/ssh/ssh_config").read_text().splitlines():
             include = re.match(r"\s*include(?:\s+|=)(.*)$", line, re.IGNORECASE)
@@ -34,6 +38,9 @@ def main():
                 rb"^\s*include(?:\s|=)", source.read(), re.IGNORECASE | re.MULTILINE
             ):
                 raise ValueError(f"nested SSH Includes are not supported in {path}")
+            # NOTE: an outer account sandbox already mounted it; bwrap cannot mount over it.
+            if path in mounted:
+                continue
             source.seek(0)
             os.set_inheritable(source.fileno(), True)
             mounts.extend(["--ro-bind-data", str(source.fileno()), path])
