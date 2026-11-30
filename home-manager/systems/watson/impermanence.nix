@@ -181,6 +181,9 @@
       ".cache/radv_builtin_shaders"
       ".cache/mesa_shader_cache"
 
+      # monitoring: journal cursor and space audit trigger marker
+      ".local/state/netdata-notify"
+
       # dev
       ".cache/gibo" # github/gitignore clone for `git ignore`
       ".local/share/lazygit"
