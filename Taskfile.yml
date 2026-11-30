@@ -1,0 +1,22 @@
+version: "3"
+
+tasks:
+  default:
+    silent: true
+    cmds:
+      - task --list
+
+  setup:
+    desc: "Configure a new checkout: fetch private/ and keep it in a private: commit"
+    cmds:
+      - scripts/private setup
+
+  private:pull:
+    desc: Replace private/ with the 1Password copy
+    cmds:
+      - scripts/private pull
+
+  private:push:
+    desc: Upload private/ to 1Password if it changed
+    cmds:
+      - scripts/private push

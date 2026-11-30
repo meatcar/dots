@@ -1,0 +1,75 @@
+#!/bin/sh
+set -eu
+
+title="dots private"
+vault=Private
+
+usage() {
+  echo "usage: $0 setup | pull | push" >&2
+  exit 2
+}
+
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+fetch() {
+  command -v op >/dev/null || {
+    echo "private: 1Password CLI 'op' not found" >&2
+    exit 1
+  }
+  op document get "$title" --force --out-file "$tmp/private.tar" >/dev/null
+}
+
+setup() {
+  [ -e private ] || pull
+  [ -d .jj ] || {
+    echo "private: not a jj checkout; commit private/ in a 'private:' commit so Nix sees it" >&2
+    exit 1
+  }
+  if [ -z "$(jj file list -r @- private 2>/dev/null)" ]; then
+    jj commit -m "private: modules" private
+  fi
+  echo "private/ ready"
+}
+
+pull() {
+  fetch
+  rm -rf private
+  mkdir private
+  tar -xf "$tmp/private.tar" -C private
+  echo "pulled private/ <- '$title'"
+}
+
+push() {
+  [ -d private ] || {
+    echo "private: private/ missing; nothing to push" >&2
+    exit 1
+  }
+  if ! fetch 2>"$tmp/error"; then
+    grep -q "isn't an item" "$tmp/error" || {
+      cat "$tmp/error" >&2
+      exit 1
+    }
+    tar -cf "$tmp/private.tar" -C private .
+    op document create "$tmp/private.tar" --title "$title" --vault "$vault" >/dev/null
+    echo "created '$title' <- private/"
+    return
+  fi
+  mkdir "$tmp/current"
+  tar -xf "$tmp/private.tar" -C "$tmp/current"
+  if diff -r private "$tmp/current" >/dev/null; then
+    echo "unchanged '$title'"
+    return
+  fi
+  tar -cf "$tmp/private.tar" -C private .
+  op document edit "$title" "$tmp/private.tar" >/dev/null
+  echo "updated '$title' <- private/"
+}
+
+case $#:${1-} in
+1:setup) setup ;;
+1:pull) pull ;;
+1:push) push ;;
+*) usage ;;
+esac
