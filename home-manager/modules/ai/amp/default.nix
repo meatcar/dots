@@ -66,6 +66,12 @@ in
               default = name;
               description = "Command suffix for amp-<alias>.";
             };
+            namespaces = lib.mkOption {
+              type = lib.types.listOf (lib.types.strMatching "@[^/]+");
+              default = [ ];
+              example = [ "@acme" ];
+              description = "Amp namespaces whose Git repositories authenticate with this profile.";
+            };
             runner = {
               directory = lib.mkOption {
                 type = lib.types.nullOr lib.types.str;
@@ -113,7 +119,23 @@ in
     };
 
     # NOTE: lets git and Nix fetch private repos hosted on Amp.
-    programs.git.settings.credential."https://ampcode.com/".helper = "!amp git-credential-helper";
+    programs.git.settings.credential = {
+      "https://ampcode.com/".helper = "!amp git-credential-helper";
+    }
+    // lib.concatMapAttrs (
+      name: profile:
+      lib.genAttrs' profile.namespaces (
+        namespace:
+        # NOTE: git matches credential URLs against the percent-encoded path.
+        lib.nameValuePair "https://ampcode.com/${lib.replaceStrings [ "@" ] [ "%40" ] namespace}/" {
+          # NOTE: "" drops the generic helper, which uses the caller's account.
+          helper = [
+            ""
+            "${lib.getExe accounts.${name}} git-credential-helper"
+          ];
+        }
+      )
+    ) profiles;
 
     xdg.configFile."amp/AGENTS.md".source = config.me.amp.agents;
 
