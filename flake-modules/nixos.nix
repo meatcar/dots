@@ -40,6 +40,8 @@ in
       inputs.lanzaboote.nixosModules.lanzaboote
       inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t14s-amd-gen4
       ../systems/watson
+      # NOTE: private modules, from 1Password via `task setup`; absent in public checkouts.
+      (if builtins.pathExists ../private then ../private else { })
       {
         home-manager.users.meatcar =
           { ... }:
@@ -50,7 +52,6 @@ in
               inputs.dank-material-shell.homeModules.dank-material-shell
               # inputs.dank-material-shell.homeModules.niri
               ../home-manager/systems/watson
-              ../crypt/hm-me.nix
             ];
             nixpkgs = nixpkgsConfig;
             home.stateVersion = "26.05";

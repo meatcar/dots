@@ -47,8 +47,8 @@ in
     default = pkgs.writeText "AGENTS.md" ''
       # Placeholder
 
-      This build has no private Amp guidance. It is kept in 1Password as the
-      document `amp AGENTS.md` and installed from `crypt/amp-AGENTS.md`.
+      This build has no private Amp guidance. It is kept in 1Password and
+      installed by the private modules; run `task setup`.
     '';
     description = "Global Amp guidance installed at ~/.config/amp/AGENTS.md.";
   };
