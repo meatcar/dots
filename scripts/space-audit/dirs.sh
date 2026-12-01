@@ -11,15 +11,15 @@ trap 'rm -f "$err"' EXIT
 tree() {
   root=$1
   shift
-  du -k -d 3 "$@" "$root" 2>>"$err" | sort -rn | awk -v root="$root" -v min="$min_mib" '
+  du -k -d 5 "$@" "$root" 2>>"$err" | sort -rn | awk -F'\t' -v root="$root" -v min="$min_mib" '
     function h(k) { return k >= 1048576 ? sprintf("%.1fG", k / 1048576) : sprintf("%dM", k / 1024) }
-    NR == 1 { printf "== %s %s (dirs >= %dM, depth <= 3)\n", root, h($1), min; next }
+    NR == 1 { printf "== %s %s (dirs >= %dM, depth <= 5)\n@ dir:%s %d\n", root, h($1), min, root, $1 / 1024; next }
     $1 >= min * 1024 { n++; size[n] = $1; path[n] = $2 }
     END {
       for (i = 1; i <= n; i++) {
         for (j = 1; j <= n; j++)
           if (index(path[j], path[i] "/") == 1 && size[j] >= 0.95 * size[i]) break
-        if (j > n) { p = path[i]; sub("^" root "/", "", p); printf "%7s  %s\n", h(size[i]), p }
+        if (j > n) { p = path[i]; sub("^" root "/", "", p); printf "%7s  %s\n@ dir:%s %d\n", h(size[i]), p, path[i], size[i] / 1024 }
       }
     }'
 }

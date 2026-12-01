@@ -9,13 +9,13 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 h() { awk '{ k = $1; $1 = ""; printf "  %7s %s\n", (k >= 1048576 ? sprintf("%.1fG", k / 1048576) : sprintf("%dM", k / 1024)), $0 }'; }
 
-find /persist/git /persist/home/meatcar \( -path '*/.local/share/containers' -o -path '*/.cache' \) -prune -o \
+find /persist/git /persist/home/meatcar \( -path '*/.local/share/containers' -o -path /persist/home/meatcar/.cache \) -prune -o \
   -type d \( -name node_modules -o -name target -o -name .direnv -o -name .next -o -name dist \
   -o -name .venv -o -name .terraform -o -name .turbo -o -name result -o -name .wrangler \
   -o -name .svelte-kit -o -name test-results -o -name playwright-report -o -name .devenv \
-  -o -name debug-artifacts \) -prune -print0 2>/dev/null >"$tmp/build"
+  -o -name debug-artifacts -o -name .cache -o -name .pio \) -prune -print0 2>/dev/null >"$tmp/build"
 xargs -0 -r du -sk <"$tmp/build" 2>/dev/null | sort -rn >"$tmp/build-du"
-awk '{ s += $1; n++ } END { printf "build/test output dirs in repos and home: %d dirs, %.1fG; top %d:\n", n, s / 1048576, top }' top="$top" "$tmp/build-du"
+awk '{ s += $1; n++ } END { printf "build, test, and cache dirs in repos and home: %d dirs, %.1fG; top %d:\n@ cache:build-dirs %d\n", n, s / 1048576, top, s / 1024 }' top="$top" "$tmp/build-du"
 head -n "$top" "$tmp/build-du" | h
 
 echo "$HOME/.cache, Trash, bottles/temp, top $top:"

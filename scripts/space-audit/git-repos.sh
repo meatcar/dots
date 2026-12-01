@@ -37,5 +37,6 @@ while IFS="$(printf '\t')" read -r total packed packs loose gd; do
     d=$(pack_dupes "$gd")
     dup="$((${d#* } / 1048576))M/${d% *}obj"
   fi
-  printf '  %6d %6d %5d %6d %12s  %s\n' $((total / 1024)) $((packed / 1024)) "$packs" $((loose / 1024)) "$dup" "${gd%/.git}"
+  printf '  %6d %6d %5d %6d %12s  %s\n@ git:%s %d\n' $((total / 1024)) $((packed / 1024)) "$packs" $((loose / 1024)) "$dup" "${gd%/.git}" \
+    "${gd%/.git}" $((total / 1024))
 done <"$list"

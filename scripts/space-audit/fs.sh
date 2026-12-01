@@ -15,9 +15,11 @@ btrfs filesystem usage -b / 2>&1 | awk '
   /^Data,/ || /^Metadata,/ {
     match($0, /Size:[0-9]+/); s = substr($0, RSTART + 5, RLENGTH - 5)
     match($0, /Used:[0-9]+/); u = substr($0, RSTART + 5, RLENGTH - 5)
-    if ($0 ~ /^Data/) data = g(u) "/" g(s); else meta = g(u) "/" g(s)
+    if ($0 ~ /^Data/) { data = g(u) "/" g(s); du = u } else { meta = g(u) "/" g(s); mu = u }
   }
   END {
+    m = 1048576
+    printf "@ btrfs.used %d\n@ btrfs.free %d\n@ btrfs.data %d\n@ btrfs.metadata %d\n", used / m, free / m, du / m, mu / m
     printf "btrfs GiB: size %s used %s allocated %s unallocated %s free_est %s (min %s)\n", g(size), g(used), g(alloc), g(unalloc), g(free), g(min)
     printf "btrfs chunks GiB used/size: data %s metadata %s\n", data, meta
   }'
