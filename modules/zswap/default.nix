@@ -27,7 +27,4 @@ _: {
   systemd.tmpfiles.rules = [
     "w! /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000"
   ];
-
-  # zstd compressor requires systemd in initrd.
-  boot.initrd.systemd.enable = true;
 }

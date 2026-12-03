@@ -1,13 +1,10 @@
 {
   pkgs,
   lib,
-  nixpkgs-unstable,
   ...
 }:
 let
-  # NOTE: 2.12+ fixes inverted prepare checks that break /api/v1/alarm_log on 2.10.
-  # see https://github.com/netdata/netdata/pull/23545
-  upstream = nixpkgs-unstable.netdata;
+  upstream = pkgs.netdata;
   # NOTE: go.d runs ndsudo from its build-time PluginsDir, the cached store
   # path where ndsudo is not setuid. Rebuild only go.d, pointed at the setuid
   # wrapper dir the NixOS module manages. The rest matches upstream's ldflags.
@@ -21,10 +18,10 @@ let
     VarLibDir = "/var/lib/netdata";
     LogDir = "/var/log/netdata";
   };
-  godplugin = nixpkgs-unstable.stdenv.mkDerivation {
+  godplugin = pkgs.stdenv.mkDerivation {
     pname = "netdata-godplugin";
     inherit (upstream) version src patches;
-    nativeBuildInputs = [ nixpkgs-unstable.go ];
+    nativeBuildInputs = [ pkgs.go ];
     env = {
       CGO_ENABLED = "0";
       GOFLAGS = "-trimpath";
@@ -112,10 +109,6 @@ in
       "health_alarm_notify.conf" = ./health_alarm_notify.conf;
     };
   };
-
-  # NOTE: ndsudo calls setgid(0); the 26.05 module's bounding set omits it.
-  # TODO: drop once the stable module adds CAP_SETGID under withNdsudo, as unstable does.
-  systemd.services.netdata.serviceConfig.CapabilityBoundingSet = [ "CAP_SETGID" ];
 
   # netdata's sys_class_power_supply collector has no per-device exclude.
   # The Lenovo TrackPoint Keyboard II HID battery returns ENODATA when idle,

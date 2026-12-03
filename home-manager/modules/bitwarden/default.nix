@@ -10,7 +10,7 @@
   };
 
   # TODO: move to a gtk/gnome package. Needed for pinentry-gnome3
-  dbus.packages = [ pkgs.gcr ];
+  dbus.packages = [ pkgs.gcr_3 ];
   home.packages = [
     pkgs.pinentry-gnome3
   ];

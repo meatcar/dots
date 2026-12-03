@@ -51,11 +51,11 @@
     "amp-completions": {
       "flake": false,
       "locked": {
-        "lastModified": 1795342934,
-        "narHash": "sha256-V/ppzJpzPYxhbLGUTmJS2GXjUM99qvn3j/Beq4cl5yU=",
+        "lastModified": 1796336214,
+        "narHash": "sha256-lUZU2F20dOhK7vaIIwp64Vw1GNJJBIdA5ZPxJs1R5rY=",
         "owner": "meatcar",
         "repo": "amp-completions",
-        "rev": "8925d4d65d259006c56ca5adbdcff794aadd7f3f",
+        "rev": "cd06c6dc8a3d6142e18441281adcc28d8d31b01b",
         "type": "github"
       },
       "original": {
@@ -73,11 +73,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1791141184,
-        "narHash": "sha256-04V/Nw6ndm2PraE9XTiUJ37q1yNNX4RFRAATr/bUU38=",
+        "lastModified": 1796335699,
+        "narHash": "sha256-xezCmYFbXBWIjQH7FSnUU7zCHJHEcpAGXKxLStUoKXc=",
         "owner": "meatcar",
         "repo": "awtrix-pipewire-on-air",
-        "rev": "ec27dc6b51bc618315c2ff57df771d610986909c",
+        "rev": "7792fceb62e5186db01241dfb6260439738a76ed",
         "type": "github"
       },
       "original": {
@@ -219,11 +219,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795721580,
-        "narHash": "sha256-e+mTdWEYW6cpr6GQ7jzxIAt39oPVT41q3EB/5QzyuJo=",
+        "lastModified": 1796336764,
+        "narHash": "sha256-b8Md5sfrr6iOiJ/sweU45ptgZJDQVrS4NiYpocb0w6U=",
         "ref": "refs/heads/main",
-        "rev": "331f34867aa81300877713ccf4e5bded1bffb71c",
-        "revCount": 29,
+        "rev": "7475605aa1bd600fe11c9a0c8d52f9e9dfe1de87",
+        "revCount": 30,
         "type": "git",
         "url": "ssh://git@github.com/meatcar/bw-broker"
       },
@@ -772,6 +772,27 @@
         "type": "github"
       }
     },
+    "home-manager-darwin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-darwin"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794943722,
+        "narHash": "sha256-Qkh6uNyMsic61gfyOO8VXnC+HEBdti6Xe2kKiMf66O0=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "5643e73425b85ac359ba2aaf83deae8ce1cd7968",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.05",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
     "home-manager_2": {
       "inputs": {
         "nixpkgs": [
@@ -800,16 +821,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1794943722,
-        "narHash": "sha256-Qkh6uNyMsic61gfyOO8VXnC+HEBdti6Xe2kKiMf66O0=",
+        "lastModified": 1796067365,
+        "narHash": "sha256-GMsuhRbsixRg99kZt8tELXirgzTHQw5YYjYPiJDjjvE=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "5643e73425b85ac359ba2aaf83deae8ce1cd7968",
+        "rev": "475da2fb56cd614867ca5609822d0423463df245",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
-        "ref": "release-26.05",
+        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
@@ -1192,16 +1213,16 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1790822859,
-        "narHash": "sha256-69xHQhAeMAD2wDXO7T2pcOZIF9Sga2W+JkmY2a11Ops=",
+        "lastModified": 1796208495,
+        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
+        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-unstable",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -1266,16 +1287,16 @@
     },
     "nixpkgs_7": {
       "locked": {
-        "lastModified": 1795258312,
-        "narHash": "sha256-IEuDsf80ubivfpidbRsIm30HVo7PZIdZt1stRsbaY4Y=",
+        "lastModified": 1796208495,
+        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "94c3211b0ee8ba969a3f12eb4aff8ba0f72971dd",
+        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -1393,6 +1414,7 @@
         "flake-parts": "flake-parts_3",
         "handy": "handy",
         "home-manager": "home-manager_3",
+        "home-manager-darwin": "home-manager-darwin",
         "hunk": "hunk",
         "impermanence": "impermanence",
         "lanzaboote": "lanzaboote",

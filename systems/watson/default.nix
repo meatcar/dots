@@ -2,7 +2,6 @@
   config,
   pkgs,
   lib,
-  nixpkgs-unstable,
   ...
 }:
 {
@@ -72,15 +71,11 @@
     pkgs.rocmPackages.clr.icd
     pkgs.rocmPackages.rocm-smi
   ];
-  boot.initrd.systemd = {
-    # for hibernation, tpm2 luks unlock
-    enable = true;
-
-    storePaths = [
-      "${config.boot.initrd.systemd.package}/lib/systemd/systemd-tpm2-setup"
-      "${config.boot.initrd.systemd.package}/lib/systemd/system-generators/systemd-tpm2-generator"
-    ];
-  };
+  # for tpm2 luks unlock
+  boot.initrd.systemd.storePaths = [
+    "${config.boot.initrd.systemd.package}/lib/systemd/systemd-tpm2-setup"
+    "${config.boot.initrd.systemd.package}/lib/systemd/system-generators/systemd-tpm2-generator"
+  ];
   security.tpm2.enable = true;
   security.tpm2.pkcs11.enable = true;
   systemd.enableEmergencyMode = false;
@@ -190,11 +185,7 @@
   # });
   services.accounts-daemon.enable = true; # for dms
 
-  services.tailscale = {
-    enable = true;
-    # FIX: for https://github.com/NixOS/nixpkgs/issues/438765
-    package = nixpkgs-unstable.tailscale;
-  };
+  services.tailscale.enable = true;
 
   services.openssh = {
     enable = true;

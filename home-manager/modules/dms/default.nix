@@ -7,7 +7,6 @@
 {
   pkgs,
   inputs,
-  nixpkgs-unstable,
   ...
 }:
 {
@@ -22,11 +21,9 @@
     enable = true;
     package = import ./dms-shell.nix {
       inherit pkgs inputs;
-      inherit (nixpkgs-unstable) quickshell;
+      inherit (pkgs) quickshell;
     };
     systemd.enable = true;
-    # TODO: retire this pin once stable quickshell reaches 0.3.2 (stable: 0.3.0)
-    quickshell.package = nixpkgs-unstable.quickshell;
   };
 
   home.packages = [

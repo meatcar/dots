@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  nixpkgs-unstable,
   llm-agents,
   ...
 }:
@@ -39,9 +38,7 @@
     pkgs.sox # for claude /voice
     pkgs.socat # for sandboxes
     pkgs.bubblewrap # for sandboxes
-    # TODO: use default nodejs once nixos-unstable Node 24 links brotli 1.2.1 (CVE-2026-111497).
-    # see https://nixpk.gs/pr-tracker.html?pr=577208
-    (nixpkgs-unstable.openspec.override { nodejs = nixpkgs-unstable.nodejs_22; })
+    pkgs.openspec
   ];
 
   # rodney's bundled (uvx/PyPI) binary has no ROD_CHROME_BIN wrapper; point rod at the

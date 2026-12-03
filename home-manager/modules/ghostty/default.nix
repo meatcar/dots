@@ -1,4 +1,4 @@
-{ config, nixpkgs-unstable, ... }:
+{ config, ... }:
 {
   # NOTE: HM links the shipped unit but leaves starting it to D-Bus activation.
   # Bind it to the session instead: `ghostty +new-window` is an IPC client, so
@@ -8,7 +8,6 @@
 
   programs.ghostty = {
     enable = true;
-    package = nixpkgs-unstable.ghostty;
     enableBashIntegration = true;
     enableFishIntegration = true;
     settings = {

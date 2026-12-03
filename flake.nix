@@ -16,7 +16,7 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     # rest
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
@@ -44,8 +44,13 @@
     # hardware incantations
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # TODO: merge into home-manager once nixpkgs-26.11-darwin exists
+    home-manager-darwin = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
@@ -149,12 +154,6 @@
         };
         overlays = [
           (import ./overlays/bun-cve-2026-111497.nix)
-          # FIXME: weave 0.5.4 sets LIBGIT2_NO_VENDOR but lacks libgit2. Drop once nixpkgs builds it again.
-          (final: prev: {
-            weave = prev.weave.overrideAttrs (old: {
-              buildInputs = (old.buildInputs or [ ]) ++ [ final.libgit2 ];
-            });
-          })
           (final: _prev: {
             amp-desktop = final.callPackage ./pkgs/amp-desktop { };
             forgemap = final.callPackage ./pkgs/forgemap { };

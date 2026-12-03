@@ -1,6 +1,5 @@
 {
   inputs,
-  nixpkgs-unstable,
   pkgs,
   lib,
   config,
@@ -44,8 +43,6 @@
 
   programs.dms-greeter = {
     enable = true;
-    # must match home-manager/modules/dms/default.nix
-    quickshell.package = nixpkgs-unstable.quickshell;
     # Copy the user's DMS settings (wallpaper/theme) into /var/lib/dms-greeter.
     configHome = "/home/meatcar";
     compositor.name = "niri";

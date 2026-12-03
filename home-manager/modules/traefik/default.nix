@@ -2,13 +2,12 @@
 # the podman network so it can reach other containers by internal IP.
 {
   config,
-  nixpkgs-unstable,
+  pkgs,
   lib,
   ...
 }:
 let
   cfg = config.services.traefik;
-  pkgs = nixpkgs-unstable;
 
   format = pkgs.formats.toml { };
 
@@ -51,7 +50,7 @@ in
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.traefik;
-      defaultText = "nixpkgs-unstable.traefik";
+      defaultText = lib.literalExpression "pkgs.traefik";
       description = "Traefik package the container image is built from.";
     };
 

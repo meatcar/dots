@@ -3,7 +3,6 @@
   osConfig,
   pkgs,
   lib,
-  nixpkgs-unstable,
   ...
 }:
 let
@@ -86,50 +85,46 @@ in
   programs._1password.package = osConfig.programs._1password.package;
   programs._1password-gui.package = osConfig.programs._1password-gui.package;
 
-  home.packages =
-    with pkgs;
-    [
-      pciutils
-      code-cursor
-      slack
-      calibre
-      onlyoffice-desktopeditors
-      gimp
-      inkscape
-      loupe
-      pantheon.epiphany
-      cameractrls-gtk4
-      insta360-linux
-      mpv
-      ffmpeg
-      # dev
-      cloudflared
-    ]
-    ++ (with nixpkgs-unstable; [
-      (microsoft-edge.override { commandLineArgs = chromiumFlags; })
-      weave
-      vivaldi-ffmpeg-codecs
-      widevine-cdm
-      (
-        (vivaldi.override {
-          proprietaryCodecs = true;
-          enableWidevine = true;
-          commandLineArgs = chromiumFlags;
-        }).overrideAttrs
-          (old: {
-            # NOTE: CHROME_WRAPPER becomes web-app shortcut Exec=; a store path breaks after GC
-            postFixup = (old.postFixup or "") + ''
-              substituteInPlace $out/opt/vivaldi/vivaldi \
-                --replace-fail 'export CHROME_WRAPPER="$(readlink -f "$0")"' 'export CHROME_WRAPPER=vivaldi' \
-                --replace-fail 'export HERE="$(dirname "$CHROME_WRAPPER")"' 'export HERE="$(dirname "$(readlink -f "$0")")"'
-            '';
-          })
-      )
-      railway
-    ]);
+  home.packages = with pkgs; [
+    pciutils
+    code-cursor
+    slack
+    calibre
+    onlyoffice-desktopeditors
+    gimp
+    inkscape
+    loupe
+    pantheon.epiphany
+    cameractrls-gtk4
+    insta360-linux
+    mpv
+    ffmpeg
+    # dev
+    cloudflared
+    (microsoft-edge.override { commandLineArgs = chromiumFlags; })
+    weave
+    vivaldi-ffmpeg-codecs
+    widevine-cdm
+    (
+      (vivaldi.override {
+        proprietaryCodecs = true;
+        enableWidevine = true;
+        commandLineArgs = chromiumFlags;
+      }).overrideAttrs
+        (old: {
+          # NOTE: CHROME_WRAPPER becomes web-app shortcut Exec=; a store path breaks after GC
+          postFixup = (old.postFixup or "") + ''
+            substituteInPlace $out/opt/vivaldi/vivaldi \
+              --replace-fail 'export CHROME_WRAPPER="$(readlink -f "$0")"' 'export CHROME_WRAPPER=vivaldi' \
+              --replace-fail 'export HERE="$(dirname "$CHROME_WRAPPER")"' 'export HERE="$(dirname "$(readlink -f "$0")")"'
+          '';
+        })
+    )
+    railway
+  ];
 
   programs.fish.completions.railway.body = ''
-    ${nixpkgs-unstable.railway}/bin/railway completion fish | source
+    ${pkgs.railway}/bin/railway completion fish | source
   '';
 
   home.sessionVariables = {

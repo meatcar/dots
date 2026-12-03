@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  nixpkgs-unstable,
   ...
 }:
 {
@@ -11,7 +10,7 @@
       source ${config.age.secrets.aienv.path}
       source ${config.age.secrets.pushover.path}
       set +a
-      ${nixpkgs-unstable.opencode}/bin/opencode "$@"
+      ${pkgs.opencode}/bin/opencode "$@"
     '')
   ];
   xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
