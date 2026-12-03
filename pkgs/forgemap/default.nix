@@ -21,18 +21,14 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "TitusKirch";
     repo = "forgemap";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-5mEPGFxJ/mEXxG5Nbe7uYCbaCuWLD8/xJJVpufSL/Qw=";
-    # FIXME: lockfile from pnpm 12.11 writes self-link as `link:.`; older pnpm wants `link:`. Drop once nixpkgs pnpm >= 12.11
-    postFetch = ''
-      substituteInPlace $out/pnpm-lock.yaml --replace-fail "specifier: link:." "specifier: 'link:'"
-    '';
+    hash = "sha256-E/SrMNDtUkpt/sQUXRp+JMpbk7hFRFPSTwNGEvc6bss=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-+jgo/YNjIBsZiXkDUH/xjFY6f1bPJal+DJDnEOq3R6M=";
+    hash = "sha256-DUZVWkNNFypOU/AmxomTQlLuBpfeZ1cCCI/zmDG2ae0=";
   };
 
   nativeBuildInputs = [
@@ -63,7 +59,8 @@ stdenv.mkDerivation (finalAttrs: {
 
   installPhase = ''
     runHook preInstall
-    pnpm prune --prod --ignore-scripts
+    rm -rf node_modules
+    CI=true pnpm install --offline --frozen-lockfile --ignore-scripts --prod
     mkdir -p $out/lib/forgemap
     cp -r dist node_modules package.json $out/lib/forgemap/
     makeWrapper ${lib.getExe nodejs_24} $out/bin/forgemap \
