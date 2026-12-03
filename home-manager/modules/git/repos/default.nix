@@ -6,7 +6,7 @@
 }:
 {
   # NOTE: Linux only. darwin AMFI kills pnpm's unsigned reflink addon, so forgemap deps fail to build.
-  config = lib.mkIf pkgs.stdenv.isLinux {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     home.packages = [
       pkgs.forgemap
       pkgs.hrd

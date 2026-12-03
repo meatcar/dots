@@ -16,7 +16,7 @@
 
       ControlMaster = "auto"; # impermanence messes with `~/.ssh` permissions
       ControlPath =
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           "~/.ssh/ssh-controlmasters_%r@%h:%p"
         else
           "/run/user/%i/ssh-controlmasters_%r@%h:%p";

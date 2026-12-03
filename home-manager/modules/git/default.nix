@@ -54,7 +54,7 @@ in
         ssh = {
           # FIXME: hardcoded app path; check pkgs._1password-gui darwin support later
           program =
-            if pkgs.stdenv.isDarwin then
+            if pkgs.stdenv.hostPlatform.isDarwin then
               "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
             else
               lib.getExe' config.programs._1password-gui.package "op-ssh-sign";

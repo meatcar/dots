@@ -106,11 +106,11 @@ in
     programs.lsd.enable = true;
     programs.pay-respects.enable = true;
 
-    xdg.systemDirs.data = lib.mkIf pkgs.stdenv.isLinux [
+    xdg.systemDirs.data = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
       "${config.home.homeDirectory}/.nix-profile/share/applications"
     ];
 
-    xdg.mime.enable = pkgs.stdenv.isLinux;
-    xdg.mimeApps.enable = pkgs.stdenv.isLinux;
+    xdg.mime.enable = pkgs.stdenv.hostPlatform.isLinux;
+    xdg.mimeApps.enable = pkgs.stdenv.hostPlatform.isLinux;
   };
 }

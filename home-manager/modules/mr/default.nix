@@ -6,7 +6,9 @@ let
   mr = pkgs.writeShellScriptBin "mr" ''
     # A wrapper around mr to automatically parallelize it.
     MR_MAX_PROCS=''${MR_MAX_PROCS:-5}
-    NPROCS=$(${if pkgs.stdenv.isLinux then "grep -c ^processor /proc/cpuinfo" else "sysctl -n hw.ncpu"})
+    NPROCS=$(${
+      if pkgs.stdenv.hostPlatform.isLinux then "grep -c ^processor /proc/cpuinfo" else "sysctl -n hw.ncpu"
+    })
     if [ "$NPROCS" -gt "$MR_MAX_PROCS" ]; then
       NPROCS=$MR_MAX_PROCS
     fi

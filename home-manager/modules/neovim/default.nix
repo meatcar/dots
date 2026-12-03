@@ -79,7 +79,7 @@
   xdg.dataFile =
     let
       # FIXME: init.lua hardcodes the .so names; teach it per-OS and drop this
-      soExt = if pkgs.stdenv.isDarwin then "dylib" else "so";
+      soExt = if pkgs.stdenv.hostPlatform.isDarwin then "dylib" else "so";
     in
     {
       "nvim/lib/libparinfer_rust.so".source = "${pkgs.parinfer-rust}/lib/libparinfer_rust.${soExt}";

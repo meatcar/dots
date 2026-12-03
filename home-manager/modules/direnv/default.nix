@@ -46,7 +46,7 @@ in
       env-store-path = {
         description = "get the store path of the .env file in directory";
         body =
-          if pkgs.stdenv.isLinux then
+          if pkgs.stdenv.hostPlatform.isLinux then
             ''
               echo "$ENV_STORE"/(systemd-escape -p $PWD/.env)
             ''
