@@ -21,6 +21,7 @@
         extraSpecialArgs = {
           inherit inputs;
           nixpkgs-unstable = unstableFor system;
+          llm-agents = inputs.llm-agents.packages.${system};
         };
         modules = [
           ../home-manager/systems/steamdeck.nix
