@@ -18,14 +18,19 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "EdenCoder";
     repo = "insta360-linux";
     rev = "98ab785db53d203579f97d430372f39a85fcfdee";
-    hash = "sha256-jw1ra/1n+28SZc2r/i1XWdKLJ47HTqnbAwLrR86rNOk=";
+    hash = "sha256-8KaMINA61mZLE9NbL0E6+ZAeE1ISpK3KrHWRWzGi8GE=";
+    # FIXME: pnpm 12.9 rejects a scalar onlyBuiltDependencies. Drop once upstream writes a list.
+    postFetch = ''
+      substituteInPlace $out/pnpm-workspace.yaml \
+        --replace-fail "onlyBuiltDependencies: esbuild" "onlyBuiltDependencies: [esbuild]"
+    '';
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-+LpCJXcNtaWXWsNqzzGofJfqV1lK8ESfb26NAI5N1DI=";
+    hash = "sha256-w1LOvKPpUzUAeMtzizRp3oNI1AlqorbapmKiH56JPGk=";
   };
 
   nativeBuildInputs = [
@@ -52,7 +57,8 @@ stdenv.mkDerivation (finalAttrs: {
 
   installPhase = ''
     runHook preInstall
-    pnpm prune --prod --ignore-scripts
+    rm -rf node_modules
+    CI=true pnpm install --offline --frozen-lockfile --ignore-scripts --prod
     mkdir -p $out/lib/insta360-linux
     cp -r dist node_modules package.json $out/lib/insta360-linux/
     makeWrapper ${lib.getExe nodejs_24} $out/bin/insta360 \
