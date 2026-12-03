@@ -4,16 +4,6 @@ let
   junction = "re.sonny.Junction.desktop";
   junctionPackage = pkgs.junction.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./junction-shortcuts.patch ];
-    postPatch = (old.postPatch or "") + ''
-      substituteInPlace src/application.js \
-        --replace-fail 'Adw.ColorScheme.FORCE_DARK' 'Adw.ColorScheme.DEFAULT'
-      substituteInPlace src/style.css \
-        --replace-fail 'color: white;' 'color: @window_fg_color;' \
-        --replace-fail 'background-color: #353433;' 'background-color: @window_bg_color;' \
-        --replace-fail 'background-color: #1e1e1e;' 'background-color: @view_bg_color;' \
-        --replace-fail 'alpha(white, 0.3)' 'alpha(currentColor, 0.15)' \
-        --replace-fail 'border: solid 1px black;' 'border: solid 1px alpha(currentColor, 0.2);'
-    '';
   });
   browser = pkgs.writeShellScript "browser" ''
     ${lib.getExe' pkgs.glib "gio"} open "$@" &
