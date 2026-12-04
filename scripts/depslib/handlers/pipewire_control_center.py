@@ -1,4 +1,4 @@
-from ..core import match_one, refresh_hash, replace_exact
+from ..core import bumped, match_one, refresh_hash, replace_exact
 
 NAME = "pipewire-control-center"
 REPO = "knightinfected/PipeWireController"
@@ -23,6 +23,9 @@ def update(context):
     source = context.root / "pkgs/pipewire-control-center/default.nix"
     old_version, source_hash = pins(source)
     version = context.latest_release(REPO)["tag_name"].removeprefix("v")
+    if version == old_version:
+        return bumped(old_version, version)
     replace_exact(source, f'version = "{old_version}";', f'version = "{version}";')
     refresh_hash(context, source, source_hash, f"{ATTRIBUTE}.src")
     check(context)
+    return bumped(old_version, version)

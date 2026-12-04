@@ -1,4 +1,4 @@
-from ..core import DependencyError, read_json
+from ..core import DependencyError, bumped, lock_pins, read_json
 
 NAME = "amp-completions"
 
@@ -10,5 +10,7 @@ def check(context):
 
 
 def update(context):
+    before = lock_pins(context.root / "flake.lock")[NAME]
     context.run("nix", "flake", "update", NAME)
     check(context)
+    return bumped(before, lock_pins(context.root / "flake.lock")[NAME])

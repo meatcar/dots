@@ -12,6 +12,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from depslib import cli
 from depslib.handlers import (
     amp_completions,
+    flake,
     opensessions,
     swaync_theme,
 )
@@ -43,19 +44,58 @@ class HandlerCheckTest(unittest.TestCase):
         with self.assertRaisesRegex(DependencyError, "non-flake input"):
             amp_completions.check(types.SimpleNamespace(root=self.root))
 
-    def test_amp_completions_updates_only_its_pin(self):
-        self.write(
-            "flake.lock",
-            json.dumps({"nodes": {"amp-completions": {"flake": False}}}),
-        )
-        calls = []
-        context = types.SimpleNamespace(
-            root=self.root, run=lambda *args: calls.append(args)
+    def lock(self, revision):
+        return json.dumps(
+            {
+                "nodes": {
+                    "root": {"inputs": {"amp-completions": "amp-completions"}},
+                    "amp-completions": {"flake": False, "locked": {"rev": revision}},
+                }
+            }
         )
 
-        amp_completions.update(context)
+    def test_amp_completions_updates_only_its_pin(self):
+        lock = self.write("flake.lock", self.lock("1111111aaa"))
+        calls = []
+
+        def run(*args):
+            calls.append(args)
+            lock.write_text(self.lock("2222222bbb"))
+
+        result = amp_completions.update(types.SimpleNamespace(root=self.root, run=run))
 
         self.assertEqual(calls, [("nix", "flake", "update", "amp-completions")])
+        self.assertEqual(result.summary, "1111111 → 2222222")
+
+    def test_flake_reports_changed_inputs_only(self):
+        self.assertEqual(
+            flake.changed_inputs(
+                {"nixpkgs": "aaaaaaa", "zen": "bbbbbbb"},
+                {"nixpkgs": "aaaaaaa", "zen": "ccccccc", "new": "ddddddd"},
+            ),
+            ["zen bbbbbbb → ccccccc", "new new → ddddddd"],
+        )
+
+    def test_forgemap_stops_when_already_current(self):
+        source = self.write(
+            "pkgs/forgemap/default.nix",
+            '  version = "1.2.3";\n'
+            "  src = fetchFromGitHub {\n"
+            '    hash = "sha256-source";\n'
+            "  };\n"
+            "  pnpmDeps = fetchPnpmDeps {\n"
+            '    hash = "sha256-dependencies";\n'
+            "  };\n",
+        )
+        before = source.read_text()
+        context = types.SimpleNamespace(
+            root=self.root,
+            latest_release=lambda repo: {"tag_name": "v1.2.3"},
+            run=lambda *args, **kwargs: self.fail("no build when current"),
+        )
+        result = cli.discover_handlers()["forgemap"].update(context)
+        self.assertFalse(result.changed)
+        self.assertEqual(source.read_text(), before)
 
     def test_opensessions_requires_two_hashes_and_versioned_binary(self):
         self.write(

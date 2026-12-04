@@ -1,7 +1,7 @@
 import base64
 import json
 
-from ..core import match_one, refresh_hash, replace_exact
+from ..core import Result, bumped, match_one, refresh_hash, replace_exact
 
 NAME = "insta360-linux"
 REPO = "EdenCoder/insta360-linux"
@@ -32,6 +32,8 @@ def update(context):
     source = context.root / "pkgs/insta360-linux/default.nix"
     old_version, old_revision, source_hash, dependency_hash = pins(source)
     commit = context.github(f"/repos/{REPO}/commits/{BRANCH}")
+    if commit["sha"] == old_revision:
+        return Result("up to date", changed=False)
     manifest = context.github(
         f"/repos/{REPO}/contents/package.json?ref={commit['sha']}"
     )
@@ -43,3 +45,4 @@ def update(context):
     refresh_hash(context, source, source_hash, f"{ATTRIBUTE}.src")
     refresh_hash(context, source, dependency_hash, f"{ATTRIBUTE}.pnpmDeps")
     check(context)
+    return bumped(f"{old_version} {old_revision[:7]}", f"{version} {commit['sha'][:7]}")

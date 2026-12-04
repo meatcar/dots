@@ -1,6 +1,6 @@
 import re
 
-from ..core import DependencyError, match_one, refresh_hash, replace_exact
+from ..core import DependencyError, bumped, match_one, refresh_hash, replace_exact
 
 NAME = "amp-desktop"
 INDEX = "https://static.ampcode.com/linux/dists/stable/main/binary-amd64/Packages"
@@ -42,6 +42,9 @@ def update(context):
     source = path(context)
     old_version, source_hash = pins(source)
     version = latest_version(context.fetch_text(INDEX))
+    if version == old_version:
+        return bumped(old_version, version)
     replace_exact(source, f'version = "{old_version}";', f'version = "{version}";')
     refresh_hash(context, source, source_hash, f"{ATTRIBUTE}.src")
     check(context)
+    return bumped(old_version, version)

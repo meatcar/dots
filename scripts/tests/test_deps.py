@@ -1,3 +1,4 @@
+import contextlib
 import io
 import os
 import pathlib
@@ -54,14 +55,69 @@ class CliTest(unittest.TestCase):
             "beta": handler("beta"),
         }
 
-        with self.assertRaisesRegex(core.DependencyError, "alpha: remote is broken"):
+        with self.assertRaisesRegex(core.DependencyError, "^1 failed: alpha$"):
             cli.main(["update", "--all"], self.context, handlers)
         self.assertEqual(self.context.calls, ["update beta", "verify"])
 
         self.context.calls.clear()
-        with self.assertRaisesRegex(core.DependencyError, "^remote is broken$"):
+        with self.assertRaisesRegex(core.DependencyError, "stopped after alpha"):
             cli.main(["update", "--fail-fast", "--all"], self.context, handlers)
         self.assertEqual(self.context.calls, [])
+
+    def test_update_skips_verify_when_nothing_changed(self):
+        handlers = {
+            "alpha": types.SimpleNamespace(
+                NAME="alpha",
+                update=lambda context: core.Result("up to date", changed=False),
+            )
+        }
+        self.assertEqual(cli.main(["update", "--all"], self.context, handlers), 0)
+        self.assertEqual(self.context.calls, [])
+
+    def test_repo_only_skips_system_dependencies(self):
+        self.handlers["beta"].SYSTEM = True
+        cli.main(["update", "--repo-only", "--all"], self.context, self.handlers)
+        self.assertEqual(self.context.calls, ["update alpha", "verify"])
+
+    def test_long_failures_show_the_tail_unless_verbose(self):
+        def fail(context):
+            raise core.DependencyError("\n".join(f"line {n}" for n in range(30)))
+
+        handlers = {"alpha": types.SimpleNamespace(NAME="alpha", update=fail)}
+        for flags, hidden in (([], True), (["-v"], False)):
+            stderr = io.StringIO()
+            with (
+                contextlib.redirect_stderr(stderr),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                with self.assertRaises(core.DependencyError):
+                    cli.main(["update", *flags, "alpha"], self.context, handlers)
+            self.assertIn("line 29", stderr.getvalue())
+            self.assertEqual("line 5\n" not in stderr.getvalue(), hidden)
+
+    def test_failure_leads_with_the_error_line(self):
+        def fail(context):
+            raise core.DependencyError(
+                "Info: org.freedesktop.Platform is end-of-life\n"
+                "Updating app/com.nvidia.geforcenow/x86_64/master\n"
+                "Error: Failed to update com.nvidia.geforcenow: older than current\n"
+                "error: Cannot build 'top.drv'.\n"
+            )
+
+        handlers = {"flatpak": types.SimpleNamespace(NAME="flatpak", update=fail)}
+        for flags, shows_info in (([], False), (["-v"], True)):
+            stderr = io.StringIO()
+            with (
+                contextlib.redirect_stderr(stderr),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                with self.assertRaises(core.DependencyError):
+                    cli.main(["update", *flags, "flatpak"], self.context, handlers)
+            first = stderr.getvalue().splitlines()[0]
+            self.assertIn("flatpak", first)
+            self.assertIn("Failed to update com.nvidia.geforcenow", first)
+            self.assertNotIn("Error:", first)
+            self.assertEqual("end-of-life" in stderr.getvalue(), shows_info)
 
     def test_update_requires_a_target(self):
         with self.assertRaisesRegex(core.DependencyError, "requires a dependency"):
@@ -96,6 +152,42 @@ class CoreTest(unittest.TestCase):
             self.assertEqual(core.paint("hi", core.RED, Stream(False)), "hi")
         with mock.patch.dict(os.environ, {"TERM": "xterm", "NO_COLOR": "1"}):
             self.assertEqual(core.paint("hi", core.RED, Stream(True)), "hi")
+
+    def test_verify_builds_linux_hosts_and_evaluates_the_rest(self):
+        context = core.Context("/", verbosity=0)
+        calls = []
+        context.run = lambda *command, **kwargs: calls.append(command[:3])
+        context.verify()
+        self.assertEqual(
+            calls,
+            [
+                ("nix", "build", core.BUILDS[0]),
+                ("nix", "eval", "--raw"),
+                ("nix", "eval", "--raw"),
+            ],
+        )
+        self.assertIn("deck", core.BUILDS[1])
+
+    def test_github_token_prefers_environment_then_gh(self):
+        context = core.Context("/")
+        context.run = mock.Mock(
+            return_value=subprocess.CompletedProcess([], 0, "gh-token\n", "")
+        )
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "env-token"}):
+            self.assertEqual(context.github_token(), "env-token")
+        context.run.assert_not_called()
+
+        context = core.Context("/")
+        context.run = mock.Mock(
+            return_value=subprocess.CompletedProcess([], 0, "gh-token\n", "")
+        )
+        with (
+            mock.patch.dict(os.environ, {}, clear=True),
+            mock.patch("shutil.which", return_value="/bin/gh"),
+        ):
+            self.assertEqual(context.github_token(), "gh-token")
+            self.assertEqual(context.github_token(), "gh-token")
+        context.run.assert_called_once()
 
     def test_replace_exact_is_atomic_and_requires_one_match(self):
         with tempfile.TemporaryDirectory() as directory:
