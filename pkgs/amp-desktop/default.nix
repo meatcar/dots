@@ -36,11 +36,11 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "amp-desktop";
-  version = "0.1.29921761";
+  version = "0.1.29936521";
 
   src = fetchurl {
     url = "https://static.ampcode.com/linux/${finalAttrs.version}/amp-desktop-${finalAttrs.version}-amd64.deb";
-    hash = "sha256-IVEdONJfIbL7Ncitzc+nKs2//tM2Ak/iGA6OErxbTLs=";
+    hash = "sha256-hiaRiicuUiXzWA1iHw38mfqdmgZXulx/VbMgeEF0Un0=";
   };
 
   nativeBuildInputs = [

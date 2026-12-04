@@ -15,20 +15,20 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "forgemap";
-  version = "0.11.0";
+  version = "0.13.1";
 
   src = fetchFromGitHub {
     owner = "TitusKirch";
     repo = "forgemap";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-E/SrMNDtUkpt/sQUXRp+JMpbk7hFRFPSTwNGEvc6bss=";
+    hash = "sha256-AmYwUkK4z5Pyl/yC85sSYExrkH8DifW5Ny4zJ7djZvw=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-DUZVWkNNFypOU/AmxomTQlLuBpfeZ1cCCI/zmDG2ae0=";
+    hash = "sha256-owKgYF9JxVik096kRTJqPqU6tsOC8xp5t/rwedcthVA=";
   };
 
   nativeBuildInputs = [
