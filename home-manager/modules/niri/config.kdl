@@ -91,11 +91,11 @@ binds {
 
     Mod+Q hotkey-overlay-title="Close window" { close-window; }
     Mod+W hotkey-overlay-title=null { close-window; }
-    Mod+Ctrl+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
-    Mod+Shift+Z hotkey-overlay-title="Windowed fullscreen" { toggle-windowed-fullscreen; }
+    Mod+Z hotkey-overlay-title="Windowed fullscreen" { toggle-windowed-fullscreen; }
+    Mod+Shift+Z hotkey-overlay-title="Fullscreen" { fullscreen-window; }
     Mod+X hotkey-overlay-title="Expand column" { expand-column-to-available-width; }
     Mod+Shift+X hotkey-overlay-title="Maximize" { maximize-window-to-edges; }
-    Mod+M hotkey-overlay-title="Float window" { toggle-window-floating; }
+    Mod+Shift+F hotkey-overlay-title="Float window" { toggle-window-floating; }
     Mod+F hotkey-overlay-title="Focus floating/tiling" { switch-focus-between-floating-and-tiling; }
 
     Mod+B hotkey-overlay-title="Center column" { center-column; }
