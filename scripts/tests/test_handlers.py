@@ -13,6 +13,7 @@ from depslib import cli
 from depslib.handlers import (
     amp_completions,
     flake,
+    flatpak,
     opensessions,
     swaync_theme,
 )
@@ -66,6 +67,86 @@ class HandlerCheckTest(unittest.TestCase):
 
         self.assertEqual(calls, [("nix", "flake", "update", "amp-completions")])
         self.assertEqual(result.summary, "1111111 → 2222222")
+
+    def flatpak_context(self, accept_rollbacks):
+        def info(commit, version, date):
+            return (
+                "            ID: com.nvidia.geforcenow\n"
+                "    Collection: \n"
+                f"        Commit: {commit}\n"
+                f"       Subject: Version:{version} Severity:recommended\n"
+                f"          Date: {date}\n"
+            )
+
+        outputs = {
+            "--app": "com.nvidia.geforcenow\tGeForceNOW\nit.mijorus.gearlever\tflathub\n",
+            "--columns=ref": "com.nvidia.geforcenow/x86_64/master\n"
+            "it.mijorus.gearlever/x86_64/stable\n"
+            "org.freedesktop.Platform/x86_64/24.08\n",
+            ("info", "com.nvidia.geforcenow"): info(
+                "newer", "2.0.91.121", "2026-12-02 01:00:13 +0000"
+            ),
+            ("remote-info", "com.nvidia.geforcenow"): info(
+                "older", "2.0.90.126", "2026-11-02 12:25:51 +0000"
+            ),
+            ("info", "it.mijorus.gearlever"): info(
+                "same", "1", "2026-11-01 00:00:00 +0000"
+            ),
+            ("remote-info", "it.mijorus.gearlever"): info(
+                "same", "1", "2026-11-01 00:00:00 +0000"
+            ),
+        }
+
+        def output(*command):
+            if command[1] == "list":
+                return outputs[command[3]]
+            return outputs[(command[1], command[-1])]
+
+        calls = []
+        context = types.SimpleNamespace(
+            output=output,
+            run=lambda *command: calls.append(command),
+            accept_rollbacks=accept_rollbacks,
+        )
+        return context, calls
+
+    def test_flatpak_holds_back_rolled_back_apps_and_warns(self):
+        context, calls = self.flatpak_context(accept_rollbacks=False)
+        result = flatpak.update(context)
+        self.assertEqual(
+            calls,
+            [
+                (
+                    "flatpak",
+                    "update",
+                    "--user",
+                    "--assumeyes",
+                    "--noninteractive",
+                    "it.mijorus.gearlever/x86_64/stable",
+                    "org.freedesktop.Platform/x86_64/24.08",
+                )
+            ],
+        )
+        self.assertTrue(result.warning)
+        self.assertIn("geforcenow 2.0.91.121 → 2.0.90.126", result.summary)
+        self.assertIn("--accept-rollbacks", result.notes[0])
+
+    def test_flatpak_accepts_rollbacks_on_request(self):
+        context, calls = self.flatpak_context(accept_rollbacks=True)
+        result = flatpak.update(context)
+        self.assertEqual(
+            calls[-1],
+            (
+                "flatpak",
+                "update",
+                "--user",
+                "--assumeyes",
+                "--noninteractive",
+                "--commit=older",
+                "com.nvidia.geforcenow",
+            ),
+        )
+        self.assertFalse(result.warning)
 
     def test_flake_reports_changed_inputs_only(self):
         self.assertEqual(

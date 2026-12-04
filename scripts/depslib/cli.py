@@ -5,7 +5,7 @@ import re
 import sys
 
 from . import handlers
-from .core import DIM, GREEN, HOSTS, RED, DependencyError, Result, paint
+from .core import DIM, GREEN, HOSTS, RED, YELLOW, DependencyError, Result, paint
 
 ERROR_LINES = 8
 ERROR = re.compile(r"^error:\s*", re.IGNORECASE)
@@ -30,6 +30,11 @@ def parser():
     )
     options.add_argument(
         "--fail-fast", action="store_true", help="stop at the first failure"
+    )
+    options.add_argument(
+        "--accept-rollbacks",
+        action="store_true",
+        help="downgrade flatpak apps whose publisher rolled back a release",
     )
     options.add_argument(
         "--repo-only",
@@ -68,13 +73,14 @@ class Report:
         print(label + text, file=stream, flush=True)
 
     def result(self, name, result):
-        if result.changed:
+        if result.warning:
+            self.line("!", YELLOW, name, paint(result.summary, YELLOW, sys.stdout))
+        elif result.changed:
             self.line("✓", GREEN, name, result.summary)
         else:
             self.line("·", DIM, name, paint(result.summary, DIM, sys.stdout))
-        if self.verbosity:
-            for detail in result.details:
-                print(paint(f"    {detail}", DIM, sys.stdout))
+        for note in result.notes + (result.details if self.verbosity else []):
+            print(paint(f"    {note}", DIM, sys.stdout))
 
     def failure(self, name, error):
         lines = str(error).strip().splitlines() or ["failed"]
@@ -115,6 +121,7 @@ def main(arguments, context, available=None):
     ]
 
     context.verbosity = args.verbose
+    context.accept_rollbacks = args.accept_rollbacks
     report = Report(args.verbose, max(len(name) for name in [*targets, "verify"]))
     failures = []
     changed = args.command == "check"

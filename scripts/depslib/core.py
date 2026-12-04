@@ -15,6 +15,7 @@ import urllib.request
 
 RED = "31"
 GREEN = "32"
+YELLOW = "33"
 DIM = "2"
 BOLD_BLUE = "1;34"
 
@@ -34,6 +35,8 @@ class Result:
     summary: str
     changed: bool = True
     details: list = dataclasses.field(default_factory=list)
+    warning: bool = False
+    notes: list = dataclasses.field(default_factory=list)
 
 
 def bumped(old, new):
@@ -60,6 +63,7 @@ class Context:
     def __init__(self, root, verbosity=0):
         self.root = pathlib.Path(root)
         self.verbosity = verbosity
+        self.accept_rollbacks = False
         self._github_token = None
 
     def run(self, *command, capture_output=False, check=True):
