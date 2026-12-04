@@ -18,10 +18,10 @@
     # rest
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.11";
     nixpkgs-unstable-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
@@ -46,11 +46,6 @@
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # TODO: merge into home-manager once nixpkgs-26.11-darwin exists
-    home-manager-darwin = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
@@ -153,7 +148,6 @@
           allowUnfree = true;
         };
         overlays = [
-          (import ./overlays/bun-cve-2026-111497.nix)
           (final: _prev: {
             amp-desktop = final.callPackage ./pkgs/amp-desktop { };
             forgemap = final.callPackage ./pkgs/forgemap { };

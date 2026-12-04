@@ -35,7 +35,7 @@ Structure:
 Darwin (macOS):
 
 - Host `imogen` (aarch64-darwin): `systems/imogen/`, users denys + amanda.
-- Darwin hosts track the darwin-gated channels (`nixpkgs-darwin`, `nixpkgs-unstable-darwin` inputs); Linux hosts keep `nixos-*`.
+- Darwin hosts track the darwin-tested `nixpkgs-*` channels (`nixpkgs-darwin`, `nixpkgs-unstable-darwin` inputs); Linux hosts keep `nixos-*`.
 - GUI apps and mac-only tools go in `homebrew.*` (`modules/darwin/homebrew/`); the shared brew wrapper records ad-hoc installs in `brew-extras.json`. `homebrew.masApps` is intentionally empty — see the comment there.
 
 Shell Conventions:
