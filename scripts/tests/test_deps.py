@@ -1,9 +1,12 @@
+import io
+import os
 import pathlib
 import subprocess
 import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 
@@ -75,7 +78,25 @@ class CliTest(unittest.TestCase):
         self.assertLess(names.index("flatpak"), names.index("gearlever"))
 
 
+class Stream(io.StringIO):
+    def __init__(self, tty):
+        super().__init__()
+        self.tty = tty
+
+    def isatty(self):
+        return self.tty
+
+
 class CoreTest(unittest.TestCase):
+    def test_paint_colors_only_terminals_without_no_color(self):
+        with mock.patch.dict(os.environ, {"TERM": "xterm"}, clear=True):
+            self.assertEqual(
+                core.paint("hi", core.RED, Stream(True)), "\033[31mhi\033[0m"
+            )
+            self.assertEqual(core.paint("hi", core.RED, Stream(False)), "hi")
+        with mock.patch.dict(os.environ, {"TERM": "xterm", "NO_COLOR": "1"}):
+            self.assertEqual(core.paint("hi", core.RED, Stream(True)), "hi")
+
     def test_replace_exact_is_atomic_and_requires_one_match(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "source.nix"

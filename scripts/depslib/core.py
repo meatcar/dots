@@ -10,8 +10,23 @@ import urllib.error
 import urllib.request
 
 
+RED = "31"
+GREEN = "32"
+BOLD_BLUE = "1;34"
+
+
 class DependencyError(RuntimeError):
     pass
+
+
+def paint(text, color, stream):
+    if (
+        stream.isatty()
+        and "NO_COLOR" not in os.environ
+        and os.environ.get("TERM") != "dumb"
+    ):
+        return f"\033[{color}m{text}\033[0m"
+    return text
 
 
 class Context:

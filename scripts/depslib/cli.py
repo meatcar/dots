@@ -3,7 +3,11 @@ import pkgutil
 import sys
 
 from . import handlers
-from .core import DependencyError
+from .core import BOLD_BLUE, GREEN, RED, DependencyError, paint
+
+
+def heading(text):
+    print(paint(text, BOLD_BLUE, sys.stdout), flush=True)
 
 
 def discover_handlers():
@@ -45,17 +49,22 @@ def main(arguments, context, available=None):
 
     failures = []
     for name in targets:
-        print(f"==> {command} {name}", flush=True)
+        heading(f"==> {command} {name}")
         try:
             getattr(available[name], command)(context)
         except DependencyError as error:
             if fail_fast:
                 raise
-            print(f"deps: {name}: {error}", file=sys.stderr, flush=True)
+            print(
+                paint(f"deps: {name}: {error}", RED, sys.stderr),
+                file=sys.stderr,
+                flush=True,
+            )
             failures.append(f"{name}: {error}")
 
-    print("==> verify watson", flush=True)
+    heading("==> verify watson")
     context.verify()
     if failures:
         raise DependencyError("failed:\n" + "\n".join(failures))
+    print(paint("==> ok", GREEN, sys.stdout), flush=True)
     return 0
