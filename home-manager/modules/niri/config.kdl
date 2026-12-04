@@ -155,7 +155,7 @@ binds {
     Mod+N hotkey-overlay-title="Notifications" { spawn "dms" "ipc" "notifications" "toggle"; }
     Mod+Shift+N repeat=false hotkey-overlay-title="Dismiss notifications" { spawn "dms" "ipc" "notifications" "dismissAllPopups"; }
     Mod+O hotkey-overlay-title="Open project" { spawn "fuzzel-git-projects" "zeditor" "-n" "."; }
-    Mod+Period hotkey-overlay-title="Open file" { spawn "dms" "ipc" "call" "spotlight" "openQuery" ":e"; }
+    Mod+Period hotkey-overlay-title="Open file" { spawn "dms" "ipc" "call" "emojiPicker" "toggle"; }
     Mod+V hotkey-overlay-title="Clipboard" { spawn "dms" "ipc" "clipboard" "open"; }
     Mod+Shift+Insert repeat=false hotkey-overlay-title="Transcription history: copy" { spawn "handy-history" "copy"; }
     Mod+Ctrl+Insert repeat=false hotkey-overlay-title="Transcription history: type" { spawn "handy-history" "type"; }
@@ -173,9 +173,17 @@ recent-windows {
 window-rule {
     open-focused true
 }
+// Floating windows are sticky (they follow you across workspaces, see
+// float-follow.sh); outline them so that's visible.
 window-rule {
     match is-floating=true
     shadow { on; }
+    border {
+        on
+        width 4
+        active-color "#f9e2af"
+        inactive-color "#7a6a3c"
+    }
 }
 window-rule {
     match app-id="code"

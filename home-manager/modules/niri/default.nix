@@ -32,6 +32,11 @@ let
     ];
     text = builtins.readFile ./screen-record.sh;
   };
+  float-follow = pkgs.writeShellApplication {
+    name = "niri-float-follow";
+    runtimeInputs = [ pkgs.jq ];
+    text = builtins.readFile ./float-follow.sh;
+  };
   # Keep the keybind and the label passed to the notification in sync.
   recordKey = "Mod+Alt+Print";
 in
@@ -100,6 +105,18 @@ in
       config.me.fileManager == "dolphin"
     ) "org.freedesktop.impl.portal.FileChooser=kde"}
   '';
+  systemd.user.services.niri-float-follow = {
+    Unit = {
+      Description = "Keep floating niri windows on the active workspace";
+      After = [ "niri.service" ];
+      BindsTo = [ "niri.service" ];
+    };
+    Service = {
+      ExecStart = lib.getExe float-follow;
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "niri.service" ];
+  };
   # services.swww.enable = true;
   programs.fuzzel.settings.main.launch-prefix = "niri msg action spawn --";
   programs.fuzzel.settings.main.terminal = "${lib.getExe ghostty}";
