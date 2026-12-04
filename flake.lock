@@ -275,11 +275,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796339517,
-        "narHash": "sha256-SaO9f00iFFPU82QvEycjE92P1xSMcMTmLg4YAbZNsDI=",
+        "lastModified": 1796350491,
+        "narHash": "sha256-QPI0gYQ2nfHwLnHi52YsxKhdioaLMA1uHFtBHqKR0gc=",
         "owner": "chaotic-cx",
         "repo": "nyx",
-        "rev": "282322f01aab1b0763a69fb16cc0c1274214aa1b",
+        "rev": "3acdd6f1541825bc7aa5188231eb92d1e2ec6d11",
         "type": "github"
       },
       "original": {
