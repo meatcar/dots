@@ -1,7 +1,6 @@
 {
   pkgs,
   config,
-  nixpkgs-unstable,
   ...
 }:
 {
@@ -86,20 +85,16 @@
       # "nvim/lib/nvim-treesitter".source = "${pkgs.vimPlugins.nvim-treesitter.withAllGrammars}";
     };
 
-  home.packages =
-    with pkgs;
-    [
-      nixfmt
-      fortune
-      shellcheck
-      shfmt
-      update-nix-fetchgit
-      vim-vint
-      tree-sitter
-      stylua
-      cargo
-    ]
-    ++ [
-      nixpkgs-unstable.oxfmt
-    ];
+  home.packages = with pkgs; [
+    nixfmt
+    fortune
+    shellcheck
+    shfmt
+    update-nix-fetchgit
+    vim-vint
+    tree-sitter
+    stylua
+    cargo
+    oxfmt
+  ];
 }

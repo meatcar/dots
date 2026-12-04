@@ -3,14 +3,13 @@
   inputs,
   lib,
   pkgs,
-  nixpkgs-unstable,
   ...
 }:
 let
   # TODO: drop once oyui flake adds oniguruma to buildInputs (cargoSetupHook forces system libonig).
   # see https://github.com/NixOS/nixpkgs/commit/44cddf92c432
   oyui = inputs.oyui.packages.${pkgs.stdenv.hostPlatform.system}.oyui.overrideAttrs (old: {
-    buildInputs = (old.buildInputs or [ ]) ++ [ nixpkgs-unstable.oniguruma ];
+    buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.oniguruma ];
   });
 in
 {
@@ -19,10 +18,8 @@ in
     ./jjui.nix
   ];
   home.packages =
-    (with nixpkgs-unstable; [
+    (with pkgs; [
       lazyjj
-    ])
-    ++ (with pkgs; [
       watchman
       meld
     ])
@@ -39,7 +36,7 @@ in
     in
     {
       enable = true;
-      package = nixpkgs-unstable.jujutsu;
+      package = pkgs.jujutsu;
       settings = {
         signing = {
           behavior = "drop";
@@ -270,7 +267,7 @@ in
           in
           {
             weave = {
-              program = "${lib.getExe' nixpkgs-unstable.weave "weave-driver"}";
+              program = "${lib.getExe' pkgs.weave "weave-driver"}";
               merge-args = [
                 "$base"
                 "$left"

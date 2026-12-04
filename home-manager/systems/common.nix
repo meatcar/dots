@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  nixpkgs-unstable,
   ...
 }:
 let
@@ -50,25 +49,20 @@ in
   ];
 
   config = {
-    home.packages =
-      with pkgs;
-      [
-        htop
-        imgcat
-        p7zip-rar
+    home.packages = with pkgs; [
+      htop
+      imgcat
+      p7zip-rar
 
-        # dev
-        entr
-        mosh
-        jq
-        fx
-        openssl
-        q # dns query tool
-      ]
-      ++ [
-        # FIXME: fails to build from stable, use unstable for now
-        nixpkgs-unstable.devenv
-      ];
+      # dev
+      entr
+      mosh
+      jq
+      fx
+      openssl
+      q # dns query tool
+      devenv
+    ];
 
     xdg = {
       localBinInPath = true;

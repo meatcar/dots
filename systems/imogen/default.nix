@@ -1,7 +1,6 @@
 {
   pkgs,
   self,
-  inputs,
   ...
 }:
 {
@@ -16,7 +15,7 @@
     nil
     nixfmt
     nh
-    inputs.nixpkgs-unstable-darwin.legacyPackages.${pkgs.stdenv.hostPlatform.system}.oxfmt
+    oxfmt
   ];
 
   fonts.packages = [ pkgs.nerd-fonts.iosevka ];

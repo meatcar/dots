@@ -16,7 +16,7 @@
 
   nix.registry = {
     dots.flake = inputs.self;
-    pkgs.flake = inputs.nixpkgs-unstable;
+    pkgs.flake = inputs.nixpkgs;
   };
 
   programs.nh = {

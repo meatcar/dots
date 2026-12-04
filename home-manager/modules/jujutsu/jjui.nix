@@ -25,6 +25,7 @@ in
       # see https://github.com/muesli/termenv/blob/2eeba510a727c7211d3797e19294bf7d8859f726/termenv_unix.go#L238
       # pending on https://github.com/muesli/termenv/pull/123
       export TERM=$(echo "$TERM" | sed 's/^tmux/xterm/');
+      # NOTE: unstable; 26.11 has jjui 0.10.13, unstable 0.10.14.
       ${lib.getExe nixpkgs-unstable.jjui} "$@"
     '';
   };

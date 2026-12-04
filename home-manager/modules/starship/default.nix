@@ -1,10 +1,10 @@
 {
   lib,
-  nixpkgs-unstable,
+  pkgs,
   ...
 }:
 let
-  inherit (nixpkgs-unstable) jj-starship;
+  inherit (pkgs) jj-starship;
 in
 {
   home.packages = [ jj-starship ];
