@@ -1,5 +1,6 @@
 import importlib
 import pkgutil
+import sys
 
 from . import handlers
 from .core import DependencyError
@@ -17,9 +18,13 @@ def main(arguments, context, available=None):
     if available is None:
         available = discover_handlers()
     if not arguments:
-        raise DependencyError("usage: scripts/deps list|check|update")
+        raise DependencyError(
+            "usage: scripts/deps list|check|update [--fail-fast] [--all|NAME...]"
+        )
 
     command, *targets = arguments
+    fail_fast = "--fail-fast" in targets
+    targets = [target for target in targets if target != "--fail-fast"]
     if command == "list":
         if targets:
             raise DependencyError("list does not accept dependency names")
@@ -37,9 +42,20 @@ def main(arguments, context, available=None):
     for name in targets:
         if name not in available:
             raise DependencyError(f"unknown dependency: {name}")
+
+    failures = []
+    for name in targets:
         print(f"==> {command} {name}", flush=True)
-        getattr(available[name], command)(context)
+        try:
+            getattr(available[name], command)(context)
+        except DependencyError as error:
+            if fail_fast:
+                raise
+            print(f"deps: {name}: {error}", file=sys.stderr, flush=True)
+            failures.append(f"{name}: {error}")
 
     print("==> verify watson", flush=True)
     context.verify()
+    if failures:
+        raise DependencyError("failed:\n" + "\n".join(failures))
     return 0

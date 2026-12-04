@@ -42,6 +42,24 @@ class CliTest(unittest.TestCase):
         self.assertEqual(cli.main(["update", "beta"], self.context, self.handlers), 0)
         self.assertEqual(self.context.calls, ["update beta", "verify"])
 
+    def test_failed_update_continues_then_fails_naming_it(self):
+        def fail(context):
+            raise core.DependencyError("remote is broken")
+
+        handlers = {
+            "alpha": types.SimpleNamespace(NAME="alpha", update=fail),
+            "beta": handler("beta"),
+        }
+
+        with self.assertRaisesRegex(core.DependencyError, "alpha: remote is broken"):
+            cli.main(["update", "--all"], self.context, handlers)
+        self.assertEqual(self.context.calls, ["update beta", "verify"])
+
+        self.context.calls.clear()
+        with self.assertRaisesRegex(core.DependencyError, "^remote is broken$"):
+            cli.main(["update", "--fail-fast", "--all"], self.context, handlers)
+        self.assertEqual(self.context.calls, [])
+
     def test_update_requires_a_target(self):
         with self.assertRaisesRegex(core.DependencyError, "requires a dependency"):
             cli.main(["update"], self.context, self.handlers)
