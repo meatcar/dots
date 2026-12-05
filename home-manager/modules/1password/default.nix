@@ -27,9 +27,27 @@ let
     ];
     text = builtins.readFile ./op-request.sh;
   };
+  # NOTE: op comes from PATH: only the NixOS wrapper can reach the desktop app.
+  op-ssh-copy-id = pkgs.writeShellApplication {
+    name = "op-ssh-copy-id";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gawk
+      gnugrep
+      gnused
+      jq
+      libnotify
+      openssh
+      xdg-utils
+    ];
+    text = builtins.readFile ./op-ssh-copy-id.sh;
+  };
 in
 {
-  home.packages = [ op-request ];
+  home.packages = [
+    op-request
+    op-ssh-copy-id
+  ];
   systemd.user.services."1password" = {
     Unit = {
       Description = "1Password Tray";
