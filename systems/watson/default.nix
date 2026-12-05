@@ -82,6 +82,7 @@
 
   # if you're not going to work reliably, don't work at all.
   # boot.plymouth.enable = true;
+  services.bootvine.enable = true; # live systemd job tree on the boot console
 
   services.t14-micmuteled.enable = true;
 
