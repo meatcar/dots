@@ -194,7 +194,8 @@ class AccountsTest(unittest.TestCase):
                     "agents.read_text() if agents.exists() else None, "
                     "sys.argv[1:], sys.stdin.read(), "
                     "os.getcwd(), [os.getenv(k) for k in "
-                    "['AMP_API_KEY', 'AMP_SETTINGS_FILE', 'AMP_LOG_FILE']]]))\n"
+                    "['AMP_API_KEY', 'AMP_SETTINGS_FILE', 'AMP_LOG_FILE']], "
+                    "os.stat('/tmp/.X11-unix').st_uid == os.getuid()]))\n"
                     "sys.exit(int(sys.argv[2]))\n"
                 )
                 probe.chmod(0o700)
@@ -233,6 +234,7 @@ class AccountsTest(unittest.TestCase):
                             "piped input",
                             str(home),
                             [None] * 3,
+                            True,
                         ],
                     )
                 for path in paths.values():
