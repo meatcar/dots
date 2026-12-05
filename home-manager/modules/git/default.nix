@@ -20,9 +20,11 @@ let
     config.me.identity.jjEmail
     alipesEmail
   ];
-  allowedSigners = pkgs.writeText "allowed_signers" ''
-    ${lib.concatStringsSep "," signerEmails} namespaces="git" ${config.me.signing.key}
-  '';
+  allowedSigners = pkgs.writeText "allowed_signers" (
+    lib.concatMapStrings (key: ''
+      ${lib.concatStringsSep "," signerEmails} namespaces="git" ${key}
+    '') ([ config.me.signing.key ] ++ config.me.signing.retiredKeys)
+  );
   prePushSigned = pkgs.writeShellApplication {
     name = "git-pre-push-signed";
     runtimeInputs = with pkgs; [
