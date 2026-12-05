@@ -156,7 +156,28 @@ in
           TimeoutStopSec = 10;
           ExecStart = lib.escapeShellArgs (
             [
-              (lib.getExe accounts.${name})
+              (lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "amp-runner-${name}";
+                  # NOTE: --desktop runs its virtual desktop with these from PATH.
+                  runtimeInputs = [
+                    pkgs.labwc
+                    pkgs.wlr-randr
+                    pkgs.ffmpeg
+                    pkgs.pulseaudio
+                  ];
+                  # NOTE: the runner downloads Waymote, which runs through nix-ld.
+                  text = ''
+                    export NIX_LD_LIBRARY_PATH=${
+                      lib.makeLibraryPath [
+                        pkgs.wayland
+                        pkgs.libxkbcommon
+                      ]
+                    }''${NIX_LD_LIBRARY_PATH:+:$NIX_LD_LIBRARY_PATH}
+                    exec ${lib.getExe accounts.${name}} "$@"
+                  '';
+                }
+              ))
               "--no-tui"
               "--runner-id"
               profile.runner.id
@@ -165,6 +186,8 @@ in
               "5"
               "--remote-control-terminal"
               "--amp-env"
+              "--desktop"
+              "--share-network"
             ]
             ++ lib.concatMap (pattern: [
               "--discover-exclude"
