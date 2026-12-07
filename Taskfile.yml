@@ -6,6 +6,11 @@ tasks:
     cmds:
       - task --list
 
+  update:
+    desc: "Update flake inputs and all pins, then verify the hosts (task update -- --repo-only)"
+    cmds:
+      - scripts/deps update --all {{.CLI_ARGS}}
+
   setup:
     desc: "Configure a new checkout: fetch private/ and keep it in a private: commit"
     cmds:
