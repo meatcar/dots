@@ -150,11 +150,14 @@
         overlays = [
           (final: _prev: {
             amp-desktop = final.callPackage ./pkgs/amp-desktop { };
+            aw-watcher-tmux = final.callPackage ./pkgs/aw-watcher-tmux { };
+            darkman-nvim = final.callPackage ./pkgs/darkman-nvim { };
             forgemap = final.callPackage ./pkgs/forgemap { };
             helium = final.callPackage ./pkgs/helium { };
             hrd = final.callPackage ./pkgs/hrd { };
             insta360-linux = final.callPackage ./pkgs/insta360-linux { };
             opensessions = final.callPackage ./pkgs/opensessions { };
+            osc7-yazi = final.callPackage ./pkgs/osc7-yazi { };
             parakeet-cpp = final.callPackage ./pkgs/parakeet-cpp { };
             parakeet-transcribe = final.callPackage ./pkgs/parakeet-transcribe { };
             pipewire-control-center = final.callPackage ./pkgs/pipewire-control-center { };

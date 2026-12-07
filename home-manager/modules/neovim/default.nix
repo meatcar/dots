@@ -28,7 +28,7 @@
       # TODO: try again. for some reason the bash parser throws errors
       # nvim-treesitter.withAllGrammars
       {
-        plugin = pkgs.callPackage (import ./darkman-nvim.nix) { };
+        plugin = pkgs.darkman-nvim;
         optional = true;
       }
     ];
