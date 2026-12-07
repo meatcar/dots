@@ -6,7 +6,7 @@
 }:
 let
   pname = "darkman.nvim";
-  version = "2025-02-01";
+  version = "2025-04-06";
 
   src = fetchFromGitHub {
     owner = "4e554c4c";
