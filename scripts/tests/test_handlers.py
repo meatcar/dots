@@ -450,6 +450,47 @@ class HandlerCheckTest(unittest.TestCase):
         )
         swaync_theme.check(types.SimpleNamespace(root=self.root))
 
+    def test_parakeet_models_pins_revision_and_lfs_hashes(self):
+        old = "0" * 40
+        new = "1" * 40
+        url = f"https://huggingface.co/mudler/parakeet-cpp-gguf/resolve/{old}/${{name}}"
+        source = self.write(
+            "pkgs/parakeet-transcribe/default.nix",
+            f'      url = "{url}";\n'
+            '    (model "asr.gguf" "sha256-old-asr")\n'
+            '    (model "diar.gguf" "sha256-old-diar")\n',
+        )
+        api = "https://huggingface.co/api/models/mudler/parakeet-cpp-gguf"
+        # real oids; the expected SRI hashes below are the ones nix computed
+        # for these files in pkgs/parakeet-transcribe
+        asr_oid = "c484f673e7873761a31c38c2629afe0975dfb2025292730febd93f635489ad70"
+        diar_oid = "76c5bb1fb20d82706142ad32769b7ab496d2458489473a000fd7074c52ceec22"
+        responses = {
+            f"{api}/revision/main": {"sha": new},
+            f"{api}/tree/{new}": [
+                {"path": "README.md"},
+                {"path": "asr.gguf", "lfs": {"oid": asr_oid}},
+                {"path": "diar.gguf", "lfs": {"oid": diar_oid}},
+            ],
+        }
+        builds = []
+        context = types.SimpleNamespace(
+            root=self.root,
+            fetch_text=lambda url: json.dumps(responses[url]),
+            run=lambda *command: builds.append(source.read_text()),
+        )
+
+        result = cli.discover_handlers()["parakeet-models"].update(context)
+
+        self.assertEqual(result.summary, "0000000 → 1111111")
+        self.assertEqual(
+            source.read_text(),
+            f'      url = "{url.replace(old, new)}";\n'
+            '    (model "asr.gguf" "sha256-xIT2c+eHN2GjHDjCYpr+CXXfsgJSknMP69k/Y1SJrXA=")\n'
+            '    (model "diar.gguf" "sha256-dsW7H7INgnBhQq0ydpt6tJbSRYSJRzoAD9cHTFLO7CI=")\n',
+        )
+        self.assertEqual(builds, [source.read_text()])
+
 
 if __name__ == "__main__":
     unittest.main()
