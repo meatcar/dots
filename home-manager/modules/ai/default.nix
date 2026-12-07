@@ -18,7 +18,6 @@
       exec "$@"
     '')
     pkgs.python3
-    pkgs.rodney
     llm-agents.claude-code
     llm-agents.codex
     # TODO: drop pi override once llm-agents builds pi with bun >= 1.4.4 (CVE-2026-111497).
