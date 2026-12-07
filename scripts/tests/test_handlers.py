@@ -164,9 +164,7 @@ class HandlerCheckTest(unittest.TestCase):
             "  src = fetchFromGitHub {\n"
             '    hash = "sha256-source";\n'
             "  };\n"
-            "  pnpmDeps = fetchPnpmDeps {\n"
-            '    hash = "sha256-dependencies";\n'
-            "  };\n",
+            '  cargoHash = "sha256-dependencies";\n',
         )
         before = source.read_text()
         context = types.SimpleNamespace(
@@ -335,14 +333,12 @@ class HandlerCheckTest(unittest.TestCase):
             "  };\n",
         )
 
-    def test_forgemap_distinguishes_pnpm_hash_from_source_hash(self):
+    def test_forgemap_distinguishes_cargo_hash_from_source_hash(self):
         self.assert_package_update(
             "forgemap",
             "TitusKirch/forgemap",
-            "pnpmDeps",
-            "  pnpmDeps = fetchPnpmDeps {\n"
-            '    hash = "sha256-old-dependencies";\n'
-            "  };\n",
+            "cargoDeps",
+            '  cargoHash = "sha256-old-dependencies";\n',
         )
 
     def test_pipewire_control_center_updates_release_and_source_hash(self):
@@ -432,9 +428,7 @@ class HandlerCheckTest(unittest.TestCase):
             "  src = fetchFromGitHub {\n"
             "    hash = lib.fakeHash;\n"
             "  };\n"
-            "  pnpmDeps = fetchPnpmDeps {\n"
-            '    hash = "sha256-dependencies";\n'
-            "  };\n",
+            '  cargoHash = "sha256-dependencies";\n',
         )
         with self.assertRaisesRegex(DependencyError, "expected one match"):
             cli.discover_handlers()["forgemap"].check(

@@ -1,79 +1,46 @@
 {
   lib,
-  stdenv,
+  rustPlatform,
   fetchFromGitHub,
-  nodejs_24,
-  pnpm,
-  fetchPnpmDeps,
-  pnpmConfigHook,
   makeWrapper,
   git,
   gh,
   glab,
-  which,
+  sqlite,
   versionCheckHook,
 }:
-stdenv.mkDerivation (finalAttrs: {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "forgemap";
-  version = "0.13.1";
+  version = "0.18.1";
 
   src = fetchFromGitHub {
     owner = "TitusKirch";
     repo = "forgemap";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-AmYwUkK4z5Pyl/yC85sSYExrkH8DifW5Ny4zJ7djZvw=";
+    hash = "sha256-ZvxfYoEap+ehVSriqi76EWOStlItCACbrFyyaXT7R0M=";
   };
 
-  pnpmDeps = fetchPnpmDeps {
-    inherit (finalAttrs) pname version src;
-    inherit pnpm;
-    fetcherVersion = 4;
-    hash = "sha256-owKgYF9JxVik096kRTJqPqU6tsOC8xp5t/rwedcthVA=";
-  };
+  cargoHash = "sha256-33svQXgOgInQK6YReeyY32Jhx2z41P842HAG6iKq52U=";
 
-  nativeBuildInputs = [
-    nodejs_24
-    pnpm
-    pnpmConfigHook
-    makeWrapper
-  ];
-  HUSKY = "0";
-
-  nativeCheckInputs = [
-    git
-    which
+  nativeBuildInputs = [ makeWrapper ];
+  buildInputs = [ sqlite ];
+  nativeCheckInputs = [ git ];
+  checkFlags = [
+    # NOTE: These tests reject the world-writable sandbox root.
+    "--skip=self_update_tests"
+    # NOTE: This Python harness expects git and bash in /usr/bin.
+    "--skip=collection_workflows"
   ];
 
-  buildPhase = ''
-    runHook preBuild
-    pnpm run build
-    runHook postBuild
-  '';
-
-  doCheck = true;
-  checkPhase = ''
-    runHook preCheck
-    pnpm exec vitest run
-    runHook postCheck
-  '';
-
-  installPhase = ''
-    runHook preInstall
-    rm -rf node_modules
-    CI=true pnpm install --offline --frozen-lockfile --ignore-scripts --prod
-    mkdir -p $out/lib/forgemap
-    cp -r dist node_modules package.json $out/lib/forgemap/
-    makeWrapper ${lib.getExe nodejs_24} $out/bin/forgemap \
-      --add-flags $out/lib/forgemap/dist/bin/forgemap.mjs \
+  postInstall = ''
+    wrapProgram $out/bin/forgemap \
       --prefix PATH : ${
         lib.makeBinPath [
           git
           gh
           glab
-          which
         ]
       }
-    runHook postInstall
   '';
 
   nativeInstallCheckInputs = [ versionCheckHook ];
