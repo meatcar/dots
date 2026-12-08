@@ -326,7 +326,11 @@ in
         };
         "--scope" = [
           {
-            "--when".repositories = [ "${config.me.gitRoot}/hub/alipes" ];
+            # NOTE: watson also mounts gitRoot at ~/git, and jj does not resolve mounts.
+            "--when".repositories = lib.unique [
+              "${config.me.gitRoot}/hub/alipes"
+              "${config.home.homeDirectory}/git/hub/alipes"
+            ];
             user.email = "denysp@alipes.com";
           }
         ];

@@ -15,6 +15,11 @@ let
     # What, Why, not how.
     #'';
   alipesEmail = "denysp@alipes.com";
+  # NOTE: watson also mounts gitRoot at ~/git, and gitdir: does not see through mounts.
+  alipesDirs = lib.unique [
+    "${config.me.gitRoot}/hub/alipes"
+    "${config.home.homeDirectory}/git/hub/alipes"
+  ];
   signerEmails = lib.unique [
     config.me.identity.email
     config.me.identity.jjEmail
@@ -74,17 +79,19 @@ in
     includes = [
       { path = ./config; }
       { path = "${inputs.catppuccin-delta}/catppuccin.gitconfig"; }
+    ]
+    ++ lib.concatMap (dir: [
       {
-        condition = "gitdir:~/git/hub/alipes/**";
+        condition = "gitdir:${dir}/**";
         contents = {
           user.email = alipesEmail;
         };
       }
       {
-        condition = "gitdir:~/git/hub/alipes/**";
-        path = "~/git/hub/alipes/.gitconfig";
+        condition = "gitdir:${dir}/**";
+        path = "${dir}/.gitconfig";
       }
-    ];
+    ]) alipesDirs;
     attributes = [
       "*.c     diff=cpp"
       "*.h     diff=cpp"
