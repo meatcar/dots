@@ -39,6 +39,7 @@
         direnv
         fuzzel
       ];
+      runtimeEnv.GIT_ROOT = config.me.gitRoot;
       text = builtins.readFile ./fuzzel-git-projects.sh;
     })
   ];

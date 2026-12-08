@@ -326,7 +326,7 @@ in
         };
         "--scope" = [
           {
-            "--when".repositories = [ "/git/hub/alipes" ];
+            "--when".repositories = [ "${config.me.gitRoot}/hub/alipes" ];
             user.email = "denysp@alipes.com";
           }
         ];

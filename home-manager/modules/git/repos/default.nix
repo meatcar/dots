@@ -19,7 +19,7 @@
   xdg.configFile."forgemap/forgemap.config.json".source =
     (pkgs.formats.json { }).generate "forgemap.config.json"
       {
-        root = if pkgs.stdenv.hostPlatform.isDarwin then "${config.home.homeDirectory}/git" else "/git";
+        root = config.me.gitRoot;
         defaultForge = "github";
         forges = {
           github = {

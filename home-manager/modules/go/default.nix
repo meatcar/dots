@@ -1,5 +1,6 @@
+{ config, ... }:
 let
-  goPath = "/git/go";
+  goPath = "${config.me.gitRoot}/go";
 in
 {
   home = {

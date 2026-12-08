@@ -1,10 +1,22 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   options.me = {
     PRJ_ROOT = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/git/hub/meatcar/dots/dots-default";
       description = "Absolute filesystem path to the working copy of this flake (PRJ_ROOT per prj-spec; used by mkOutOfStoreSymlink targets).";
+    };
+
+    gitRoot = lib.mkOption {
+      type = lib.types.str;
+      default = if pkgs.stdenv.hostPlatform.isDarwin then "${config.home.homeDirectory}/git" else "/git";
+      defaultText = lib.literalExpression ''if isDarwin then "''${config.home.homeDirectory}/git" else "/git"'';
+      description = "Directory that holds the repository checkouts, grouped by forge and owner.";
     };
 
     identity = {
