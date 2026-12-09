@@ -1,0 +1,15 @@
+// Focus mode: dim every window; focus-mode.sh exempts the one it pins.
+// niri can't darken windows, so lower their opacity over an opaque black
+// shadow drawn behind them; without it they would show the wallpaper.
+window-rule {
+    opacity 0.35
+    shadow {
+        on
+        draw-behind-window true
+        softness 0
+        spread 0
+        offset x=0 y=0
+        color "#000000"
+        inactive-color "#000000"
+    }
+}

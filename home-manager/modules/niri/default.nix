@@ -37,6 +37,12 @@ let
     runtimeInputs = [ pkgs.jq ];
     text = builtins.readFile ./float-follow.sh;
   };
+  focus-mode = pkgs.writeShellApplication {
+    name = "niri-focus-mode";
+    runtimeInputs = [ pkgs.jq ];
+    runtimeEnv.FOCUS_MODE_RULES = "${./focus-mode.kdl}";
+    text = builtins.readFile ./focus-mode.sh;
+  };
   # Keep the keybind and the label passed to the notification in sync.
   recordKey = "Mod+Alt+Print";
 in
@@ -135,6 +141,8 @@ in
     include optional=true "dms/outputs.kdl"
     include optional=true "dms/windowrules.kdl"
     include optional=true "dms/wpblur.kdl"
+    // last, so focus mode overrides every other opacity and shadow rule
+    include optional=true "focus-mode.kdl"
   '';
   xdg.configFile."niri/extra-config.kdl".text = ''
     xwayland-satellite { path "${lib.getExe pkgs.xwayland-satellite}"; }
@@ -147,6 +155,7 @@ in
       Mod+Shift+Space repeat=false hotkey-overlay-title="1Password" { spawn "${lib.getExe config.programs._1password-gui.package}" "--quick-access" "--ozone-platform=wayland"; }
       Mod+E hotkey-overlay-title="Files" { spawn "${fmExe}"; }
       Mod+Shift+S repeat=false hotkey-overlay-title="Mirror screen" { spawn-sh "$output=$(niri msg --json focused-output | jq -r '.name') ${pkgs.wl-mirror}/bin/wl-mirror \"$output\""; }
+      Mod+D repeat=false hotkey-overlay-title="Focus mode: pin this window / off" { spawn "${lib.getExe focus-mode}"; }
       Mod+Ctrl+Print repeat=false hotkey-overlay-title="Annotate latest screenshot" { spawn "${lib.getExe annotate-screenshot}"; }
       ${recordKey} repeat=false hotkey-overlay-title="Screen record (start/stop)" { spawn "${screen-record}/bin/screen-record" "-g" "-k" "${recordKey}"; }
     }

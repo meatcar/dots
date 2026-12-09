@@ -174,16 +174,10 @@ window-rule {
     open-focused true
 }
 // Floating windows are sticky (they follow you across workspaces, see
-// float-follow.sh); outline them so that's visible.
+// float-follow.sh).
 window-rule {
     match is-floating=true
     shadow { on; }
-    border {
-        on
-        width 4
-        active-color "#f9e2af"
-        inactive-color "#7a6a3c"
-    }
 }
 window-rule {
     match app-id="code"
