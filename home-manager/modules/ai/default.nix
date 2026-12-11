@@ -10,6 +10,7 @@
     ../aider
     ../opencode
     ./amp
+    ./antigravity
     ./nono
   ];
 
