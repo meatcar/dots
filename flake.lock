@@ -494,22 +494,6 @@
         "type": "github"
       }
     },
-    "firefox-arcwtf": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1763104696,
-        "narHash": "sha256-k0H6hY9QLiTZ41BPffZ71IdgPaGusACCQfJxKhVNh/k=",
-        "owner": "KiKaraage",
-        "repo": "ArcWTF",
-        "rev": "b87561d5ada2fe8c67fa9250f4fc2ee50568cc63",
-        "type": "github"
-      },
-      "original": {
-        "owner": "KiKaraage",
-        "repo": "ArcWTF",
-        "type": "github"
-      }
-    },
     "fish-docker-compose": {
       "flake": false,
       "locked": {
@@ -1627,7 +1611,6 @@
         "dank-material-shell": "dank-material-shell",
         "disko": "disko",
         "figma-linux-next": "figma-linux-next",
-        "firefox-arcwtf": "firefox-arcwtf",
         "fish-docker-compose": "fish-docker-compose",
         "fish-ssh-agent": "fish-ssh-agent",
         "flake-parts": "flake-parts_7",

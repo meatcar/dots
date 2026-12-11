@@ -118,10 +118,6 @@
       url = "github:kidonng/vscode.fish";
       flake = false;
     };
-    firefox-arcwtf = {
-      url = "github:KiKaraage/ArcWTF";
-      flake = false;
-    };
     catppuccin-bat = {
       url = "github:catppuccin/bat";
       flake = false;
