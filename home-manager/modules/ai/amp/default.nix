@@ -42,17 +42,6 @@ in
 {
   imports = [ ./desktop.nix ];
 
-  options.me.amp.agents = lib.mkOption {
-    type = lib.types.path;
-    default = pkgs.writeText "AGENTS.md" ''
-      # Placeholder
-
-      This build has no private Amp guidance. It is kept in 1Password and
-      installed by the private modules; run `task setup`.
-    '';
-    description = "Global Amp guidance installed at ~/.config/amp/AGENTS.md.";
-  };
-
   options.me.amp.profiles = lib.mkOption {
     default = { };
     description = "Isolated Amp profiles and optional background runners.";
@@ -137,7 +126,7 @@ in
       )
     ) profiles;
 
-    xdg.configFile."amp/AGENTS.md".source = config.me.amp.agents;
+    xdg.configFile."amp/AGENTS.md".source = config.me.llms.agents;
 
     home.packages = builtins.attrValues wrappers;
     systemd.user.services = lib.mapAttrs' (
