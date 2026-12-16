@@ -488,6 +488,10 @@
     ]
     ++ lib.optionals config.services.easyeffects.enable [
       ".config/easyeffects"
-    ];
+    ]
+    ++ lib.optional config.me.gitPushWatch.enable {
+      directory = ".local/state/git-push-watch";
+      mode = "0700";
+    };
   };
 }

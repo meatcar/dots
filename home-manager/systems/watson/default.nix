@@ -50,6 +50,7 @@ in
     ../../modules/figma-agent
     ../../modules/audio-mixers
     ../../modules/awtrix-pipewire-on-air
+    ../../modules/git-push-watch
     ./impermanence.nix
   ];
 
