@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   networking.wireguard.interfaces.wg0 = {
     ips = [ "10.2.0.2/32" ];
@@ -31,4 +36,16 @@
 
   # NOTE: peer can handshake but forward nothing; stock ping alerts detect it
   services.netdata.configDir."go.d/ping.conf" = ./egress-ping.conf;
+  # go.d drops the job if its initial probe runs before the peer has a key.
+  systemd.services.netdata.after = lib.mkIf config.services.netdata.enable [
+    "wireguard-wg0-peer-proton.service"
+  ];
+
+  # Netdata's health API resets all silences together. Gate only the wg0 job
+  # in its alert expressions, leaving collection and other jobs untouched.
+  services.netdata.configDir."health.d/ping.conf" = lib.mkIf config.services.netdata.enable (
+    pkgs.runCommand "ping.conf" {
+      stock = "${pkgs.netdata}/share/netdata/conf.d/health.d/ping.conf";
+    } (builtins.readFile ./egress-ping-metered.sh)
+  );
 }
