@@ -40,12 +40,8 @@
       dates = [ "daily" ];
     };
     package = lib.mkDefault pkgs.nixVersions.stable;
-    extraOptions = ''
-      keep-outputs = true
-      keep-derivations = true
-      ${lib.optionalString (
-        config.nix.package == pkgs.nixVersions.stable
-      ) "experimental-features = nix-command flakes"}
-    '';
+    extraOptions = lib.optionalString (
+      config.nix.package == pkgs.nixVersions.stable
+    ) "experimental-features = nix-command flakes";
   };
 }

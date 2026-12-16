@@ -30,10 +30,11 @@ in
     '';
   };
 
-  nix.settings = {
-    keep-derivations = true;
-    keep-outputs = true;
-  };
+  # Reconsider retaining development closures after the storage upgrade.
+  # nix.settings = {
+  #   keep-derivations = true;
+  #   keep-outputs = true;
+  # };
 
   home.sessionVariables.ENV_STORE = env_store;
 
