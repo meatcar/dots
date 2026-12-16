@@ -1,5 +1,5 @@
 #!/bin/sh
-# Exercise the live mount guard without mounting anything or writing kernel state.
+# Exercise both system hooks without mounting anything or writing kernel state.
 set -eu
 
 tmp=$(mktemp -d)
@@ -29,3 +29,27 @@ if sh "$tmp/check" "$generation" test 3<"$live/state" 2>"$tmp/error"; then
   exit 1
 fi
 grep -qF "processes hold open files" "$tmp/error"
+
+# Simulate systemd-sleep's two phases with an unchanged second argument.
+sed -e "s|^shrinker=.*|shrinker=$tmp/shrinker|" \
+  -e "s|^state=.*|state=$tmp/state|" \
+  -e "s|/proc/sys/vm/drop_caches|$tmp/drop_caches|g" \
+  -e 's/^  sync$/  :/' "$2" >"$tmp/prep"
+echo Y >"$tmp/shrinker"
+: >"$tmp/drop_caches"
+SYSTEMD_SLEEP_ACTION=suspend sh "$tmp/prep" pre suspend-then-hibernate
+test ! -s "$tmp/drop_caches"
+test "$(cat "$tmp/shrinker")" = Y
+SYSTEMD_SLEEP_ACTION=hibernate sh "$tmp/prep" pre suspend-then-hibernate
+test "$(cat "$tmp/drop_caches")" = 3
+test "$(cat "$tmp/shrinker")" = N
+SYSTEMD_SLEEP_ACTION=hibernate sh "$tmp/prep" post suspend-then-hibernate
+test "$(cat "$tmp/shrinker")" = Y
+test ! -e "$tmp/state"
+
+# Standalone hibernation still works when the environment variable is absent.
+unset SYSTEMD_SLEEP_ACTION
+sh "$tmp/prep" pre hibernate
+test "$(cat "$tmp/shrinker")" = N
+sh "$tmp/prep" post hibernate
+test "$(cat "$tmp/shrinker")" = Y

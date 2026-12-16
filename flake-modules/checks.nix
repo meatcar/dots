@@ -19,7 +19,8 @@ _: {
       // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         watson-hooks = pkgs.runCommand "watson-hooks" { } ''
           sh ${../scripts/tests/watson-hooks.sh} \
-            ${../modules/impermanence/check-live-mounts.sh}
+            ${../modules/impermanence/check-live-mounts.sh} \
+            ${../modules/laptop/sleep/hibernate-prep.sh}
           touch "$out"
         '';
       };

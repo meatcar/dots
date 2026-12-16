@@ -20,6 +20,9 @@ _: {
     # zswap serves ~88% of swapins, so readahead neighbours are already
     # resident; speculative loads only churn the pool.
     "vm.page-cluster" = 0;
+    # keep 128 MiB free (up from ~66 MiB default) so kswapd0 and zswap
+    # writeback allocations have headroom during reclaim and hibernation.
+    "vm.min_free_kbytes" = 131072;
   };
 
   # protect the youngest generation through pressure spikes.
