@@ -7,11 +7,22 @@
 let
   luksName = "crypted";
   rootSubvolume = "rootfs";
+  check-live-mounts = pkgs.writeShellApplication {
+    name = "impermanence-check-live-mounts";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.findutils
+      pkgs.gawk
+      pkgs.util-linux
+    ];
+    text = builtins.readFile ./check-live-mounts.sh;
+  };
 in
 {
   imports = [
     ./bluetooth.nix
     ./cups.nix
+    ./dms-greeter.nix
     ./docker.nix
     ./fprintd.nix
     ./fwupd.nix
@@ -29,7 +40,13 @@ in
     description = "Rollback BTRFS root subvolume to a fresh state";
     wantedBy = [ "initrd.target" ];
     before = [ "sysroot.mount" ];
-    after = [ "systemd-cryptsetup@${luksName}.service" ];
+    after = [
+      "systemd-cryptsetup@${luksName}.service"
+      # Never mount /dev/mapper/crypted before hibernate resume has tried to
+      # open it exclusively; racing it causes PM: Image not found (code -16 / EBUSY)
+      # and wipes @rootfs on a cold boot instead of resuming.
+      "systemd-hibernate-resume.service"
+    ];
     unitConfig.DefaultDependencies = "no";
     serviceConfig.Type = "oneshot";
 
@@ -72,6 +89,12 @@ in
 
   # for home-manager impermanence
   programs.fuse.userAllowOther = true;
+
+  # Refuse to bind-mount a newly persisted path over live open FDs or uncopied
+  # rootfs data during a live switch (bypassable with NIXOS_NO_CHECK=1).
+  system.preSwitchChecks.impermanenceLiveMounts = ''
+    ${lib.getExe check-live-mounts} "$1" "$2"
+  '';
 
   environment.systemPackages = [
     (pkgs.writeShellScriptBin "fs-diff" ''

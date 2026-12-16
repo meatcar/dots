@@ -8,6 +8,8 @@ let
   themes = inputs.catppuccin-bat;
 in
 {
+  imports = [ ../theme ];
+
   programs.bat = {
     enable = true;
     extraPackages = with pkgs.bat-extras; [

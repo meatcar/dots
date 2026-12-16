@@ -1,23 +1,17 @@
-{ pkgs, nixpkgs-unstable, ... }:
+{ pkgs, ... }:
 {
-  environment.systemPackages =
-    with pkgs;
-    [
-      spice
-      spice-gtk
-      spice-protocol
-      spice-vdagent
-      gnome-boxes
-      phodav
-      dnsmasq
-      # qemu
-    ]
-    ++ (with nixpkgs-unstable; [
-      quickemu
-    ])
-    ++ [
-      pkgs.qe-mac-apid
-    ];
+  environment.systemPackages = with pkgs; [
+    spice
+    spice-gtk
+    spice-protocol
+    spice-vdagent
+    gnome-boxes
+    phodav
+    dnsmasq
+    # qemu
+    quickemu
+    qe-mac-apid
+  ];
   # from https://github.com/quickemu-project/quickemu/wiki/05-Advanced-quickemu-configuration#usb-redirection
   virtualisation.spiceUSBRedirection.enable = true;
   virtualisation = {

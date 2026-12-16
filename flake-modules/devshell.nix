@@ -2,7 +2,6 @@
 {
   perSystem =
     {
-      system,
       pkgs,
       config,
       ...
@@ -18,9 +17,10 @@
           (import inputs.home-manager { inherit pkgs; }).home-manager
           git
           gnupg
+          go-task
           python3
           (pkgs.writeShellScriptBin "agenix" ''
-            exec ${inputs.agenix.packages.${system}.default}/bin/agenix \
+            exec ${pkgs.ragenix}/bin/agenix \
               -i ~/.config/age/id_ed25519 \
               "$@"
           '')
@@ -33,15 +33,7 @@
         ];
         NIXOS_CONFIG = ../configuration.nix;
         shellHook = ''
-          if [ ! -f crypt/hm-me.nix ]; then
-            if which op 2>&1 >/dev/null; then
-              echo "WARN: importing secrets from 1password"
-              mkdir -p crypt/
-              op document get 'crypt dots' --force --out-file crypt/hm-me.nix
-            else
-              echo "ERROR: `op` command missing, can't import secrets" >&2
-            fi
-          fi
+          [ -e private ] || echo "WARN: private/ missing; run: task setup" >&2
         '';
       };
     };

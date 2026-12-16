@@ -198,11 +198,9 @@ return {
   },
 
   { -- color highlighter
-    'norcalli/nvim-colorizer.lua',
+    'catgoose/nvim-colorizer.lua',
     event = me.o.events.verylazy,
-    config = function()
-      require('colorizer').setup()
-    end,
+    opts = {},
   },
 
   { -- split/join code using treesitter

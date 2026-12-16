@@ -8,7 +8,7 @@
 
     # Default to docker.io for unqualified image names so podman doesn't
     # prompt interactively (which hangs non-interactive tools like devcontainers).
-    registries.search = [ "docker.io" ];
+    registries.settings.unqualified-search-registries = [ "docker.io" ];
 
     # Use file-based event logger instead of journald. The journald backend
     # drops new events when streaming with --filter event=<type>, which causes
@@ -44,6 +44,5 @@
     skopeo
     fuse-overlayfs
     passt
-    slirp4netns
   ];
 }

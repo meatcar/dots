@@ -15,13 +15,17 @@ root=$data_home/amp-accounts/$account
   mkdir -p "$config_home/amp" "$data_home/amp" "$cache_home/amp" "$state_home/amp" "$HOME/.amp"
 )
 
-exec bwrap --bind / / \
+# NOTE: the sandbox shows the host's root-owned /tmp/.X11-unix as nobody's, so
+# Xwayland refuses it; X clients still reach host displays by abstract socket.
+exec @python@ @bwrap-helper@ bwrap --bind / / \
   --dev-bind /dev /dev \
   --bind "$root/config" "$(realpath -e "$config_home/amp")" \
+  --ro-bind-try "$config_home/amp/AGENTS.md" "$(realpath -e "$config_home/amp")/AGENTS.md" \
   --bind "$root/data" "$(realpath -e "$data_home/amp")" \
   --bind "$root/cache" "$(realpath -e "$cache_home/amp")" \
   --bind "$root/state" "$(realpath -e "$state_home/amp")" \
   --bind "$root/home" "$(realpath -e "$HOME/.amp")" \
+  --tmpfs /tmp/.X11-unix \
   --unsetenv AMP_API_KEY \
   --unsetenv AMP_SETTINGS_FILE \
   --unsetenv AMP_LOG_FILE \

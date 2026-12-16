@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  lib,
   ...
 }:
 let
@@ -22,7 +23,8 @@ let
           }
       '';
 in
-{
+# TODO: drop the isLinux guard once opensessions ships darwin binaries
+lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   programs.tmux = {
     plugins = [ pkgs.opensessions ];
     extraConfig = ''

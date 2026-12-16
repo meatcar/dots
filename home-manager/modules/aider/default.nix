@@ -5,8 +5,6 @@
 }:
 {
   home.packages = [
-    # TODO: back to nixpkgs-unstable aider-chat once posthog is unbroken there
-    # see https://github.com/NixOS/nixpkgs/pull/578265
     (pkgs.writeShellScriptBin "aider" ''
       source ${config.age.secrets.aienv.path}
       ${pkgs.aider-chat}/bin/aider \

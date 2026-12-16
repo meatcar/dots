@@ -5,6 +5,8 @@
   ...
 }:
 {
+  imports = [ ../television ];
+
   home.packages = with pkgs; [ grc ];
 
   # Ctrl+R -> television history with substring matching + recency order (see

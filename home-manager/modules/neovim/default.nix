@@ -1,11 +1,11 @@
 {
   pkgs,
   config,
-  nixpkgs-unstable,
   ...
 }:
 {
   imports = [
+    ../theme
     ../yazi
   ];
 
@@ -19,11 +19,18 @@
     # init via --cmd instead of writing to ~/.config/nvim/init.lua
     sideloadInitLua = true;
 
+    # NOTE: optional, so only lazy.nvim loads them (its dev.path points at pack/hm/opt)
     plugins = with pkgs.vimPlugins; [
-      sqlite-lua
+      {
+        plugin = sqlite-lua;
+        optional = true;
+      }
       # TODO: try again. for some reason the bash parser throws errors
       # nvim-treesitter.withAllGrammars
-      (pkgs.callPackage (import ./darkman-nvim.nix) { })
+      {
+        plugin = pkgs.darkman-nvim;
+        optional = true;
+      }
     ];
 
     extraPackages = with pkgs; [
@@ -68,26 +75,26 @@
     '';
   };
 
-  xdg.dataFile = {
-    "nvim/lib/libparinfer_rust.so".source = "${pkgs.parinfer-rust}/lib/libparinfer_rust.so";
-    "nvim/lib/libsqlite3.so".source = "${pkgs.sqlite.out}/lib/libsqlite3.so";
-    # "nvim/lib/nvim-treesitter".source = "${pkgs.vimPlugins.nvim-treesitter.withAllGrammars}";
-  };
+  xdg.dataFile =
+    let
+      # FIXME: init.lua hardcodes the .so names; teach it per-OS and drop this
+      soExt = if pkgs.stdenv.hostPlatform.isDarwin then "dylib" else "so";
+    in
+    {
+      "nvim/lib/libparinfer_rust.so".source = "${pkgs.parinfer-rust}/lib/libparinfer_rust.${soExt}";
+      # "nvim/lib/nvim-treesitter".source = "${pkgs.vimPlugins.nvim-treesitter.withAllGrammars}";
+    };
 
-  home.packages =
-    with pkgs;
-    [
-      nixfmt
-      fortune
-      shellcheck
-      shfmt
-      update-nix-fetchgit
-      vim-vint
-      tree-sitter
-      stylua
-      cargo
-    ]
-    ++ [
-      nixpkgs-unstable.oxfmt
-    ];
+  home.packages = with pkgs; [
+    nixfmt
+    fortune
+    shellcheck
+    shfmt
+    update-nix-fetchgit
+    vim-vint
+    tree-sitter
+    stylua
+    cargo
+    oxfmt
+  ];
 }

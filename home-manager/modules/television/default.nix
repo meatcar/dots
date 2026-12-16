@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  nixpkgs-unstable,
   ...
 }:
 {
@@ -13,7 +12,7 @@
 
   programs.television = {
     enable = true;
-    package = nixpkgs-unstable.television;
+    package = pkgs.television;
     settings = {
       ui = {
         use_nerd_font_icons = true;

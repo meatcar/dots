@@ -1,4 +1,4 @@
-_:
+{ pkgs, ... }:
 let
   env_store = "~/Sync/backup/dev/env";
 in
@@ -30,10 +30,11 @@ in
     '';
   };
 
-  nix.settings = {
-    keep-derivations = true;
-    keep-outputs = true;
-  };
+  # Reconsider retaining development closures after the storage upgrade.
+  # nix.settings = {
+  #   keep-derivations = true;
+  #   keep-outputs = true;
+  # };
 
   home.sessionVariables.ENV_STORE = env_store;
 
@@ -45,9 +46,15 @@ in
     functions = {
       env-store-path = {
         description = "get the store path of the .env file in directory";
-        body = ''
-          echo "$ENV_STORE"/(systemd-escape -p $PWD/.env)
-        '';
+        body =
+          if pkgs.stdenv.hostPlatform.isLinux then
+            ''
+              echo "$ENV_STORE"/(systemd-escape -p $PWD/.env)
+            ''
+          else
+            ''
+              echo "$ENV_STORE"/(md5 -q -s "$PWD").env
+            '';
       };
       env-link = {
         description = "symlink a .env file from the env store to this directory";

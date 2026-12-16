@@ -24,7 +24,7 @@ in
       # NOTE: fires only on sesh-created sessions; autotmux bypasses it
       wildcard = [
         {
-          pattern = "/git/**";
+          pattern = "${config.me.gitRoot}/**";
           startup_command = "sesh_startup";
         }
       ];
@@ -116,7 +116,7 @@ in
       exec ${sesh} preview "$entry"
     '')
 
-    # /git wildcard startup: claude alongside a jj (or git) TUI.
+    # gitRoot wildcard startup: claude alongside a jj (or git) TUI.
     (pkgs.writeShellScriptBin "sesh_startup" ''
       if ${jj} root >/dev/null 2>&1; then
         vcs=jjui

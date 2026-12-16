@@ -1,0 +1,15 @@
+[package]
+name = "aw-watcher-tmux"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+humantime = "2"
+serde_json = "1"
+ureq = { version = "3", default-features = false }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true

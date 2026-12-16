@@ -1,7 +1,6 @@
 vim.loader.enable() -- speed up lua file loading
 
 vim.g.parinfer_dylib_path = table.concat { vim.fn.stdpath 'data', '/lib/libparinfer_rust.so' }
-vim.g.sqlite_clib_path = table.concat { vim.fn.stdpath 'data', '/lib/libsqlite3.so' }
 
 -- vim.o.undodir = vim.fn.stdpath 'cache' .. '/undo'
 local cache_opts = { 'undodir', 'directory', 'backupdir', 'viewdir' }
@@ -65,8 +64,12 @@ require('lazy').setup({
   },
   defaults = { lazy = true },
   checker = { enabled = false },
+  dev = { -- use plugins from programs.neovim.plugins when present, else git
+    path = vim.fn.stdpath 'data' .. '/site/pack/hm/opt',
+    patterns = { '' },
+    fallback = true,
+  },
   performance = {
-    reset_packpath = false, -- needed to source nixos-installed plugins
     rtp = {
       -- disable some rtp plugins
       disabled_plugins = {

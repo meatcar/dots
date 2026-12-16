@@ -1,14 +1,16 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 {
-  programs.rbw = {
+  imports = [ inputs.bw-broker.homeManagerModules.default ];
+
+  services.bw-broker = {
     enable = true;
-    settings = {
-      email = "denysp@alipes.com";
-      pinentry = pkgs.pinentry-gnome3;
-    };
+    email = "denysp@alipes.com";
+    unlockTimeout = 900;
+    systemUnlock = true;
   };
+
   # TODO: move to a gtk/gnome package. Needed for pinentry-gnome3
-  dbus.packages = [ pkgs.gcr ];
+  dbus.packages = [ pkgs.gcr_3 ];
   home.packages = [
     pkgs.pinentry-gnome3
   ];

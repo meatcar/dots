@@ -1,30 +1,26 @@
 {
-  nixpkgs-unstable,
   pkgs,
   lib,
   ...
 }:
 let
-  podman = lib.getExe nixpkgs-unstable.podman;
-  # TODO: use default nodejs once nixos-unstable Node 24 links brotli 1.2.1 (CVE-2026-111497).
-  # see https://nixpk.gs/pr-tracker.html?pr=577208
-  devcontainer = nixpkgs-unstable.devcontainer.override { nodejs = nixpkgs-unstable.nodejs_22; };
+  podman = lib.getExe pkgs.podman;
   # Wrapper that puts containers on the podman bridge network so Traefik can
   # reach them.  Only affects run/create; other subcommands pass through.
-  podman-bridged = nixpkgs-unstable.writeShellScriptBin "podman-bridged" ''
+  podman-bridged = pkgs.writeShellScriptBin "podman-bridged" ''
     set -euo pipefail
-    export PODMAN_COMPOSE_PROVIDER=${lib.getExe nixpkgs-unstable.podman-compose}
+    export PODMAN_COMPOSE_PROVIDER=${lib.getExe pkgs.podman-compose}
     exec ${podman} "$@"
   '';
 
-  podman-compose = nixpkgs-unstable.writeShellScriptBin "podman-compose" ''
+  podman-compose = pkgs.writeShellScriptBin "podman-compose" ''
     set -euo pipefail
-    export PODMAN_COMPOSE_PROVIDER=${lib.getExe nixpkgs-unstable.podman-compose}
+    export PODMAN_COMPOSE_PROVIDER=${lib.getExe pkgs.podman-compose}
 
     exec "${podman}" compose "$@"
   '';
 
-  devcontainer-podman = nixpkgs-unstable.writeShellScriptBin "devcontainer" ''
+  devcontainer-podman = pkgs.writeShellScriptBin "devcontainer" ''
     set -euo pipefail
     args=()
     injected=false
@@ -38,47 +34,49 @@ let
         injected=true
       fi
     done
-    exec ${lib.getExe devcontainer} "''${args[@]}"
+    exec ${lib.getExe pkgs.devcontainer} "''${args[@]}"
   '';
 in
 {
   imports = [ ../traefik ];
 
-  services.traefik = {
-    enable = true;
-    staticConfigOptions = {
-      entryPoints.web.address = ":80";
-      api = {
-        dashboard = true;
-        insecure = true;
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    services.traefik = {
+      enable = true;
+      staticConfigOptions = {
+        entryPoints.web.address = ":80";
+        api = {
+          dashboard = true;
+          insecure = true;
+        };
+        providers.docker = {
+          exposedByDefault = false;
+          defaultRule = "Host(`{{ .ContainerName }}.localhost`)";
+        };
       };
-      providers.docker = {
-        exposedByDefault = false;
-        defaultRule = "Host(`{{ .ContainerName }}.localhost`)";
+      dynamicConfigOptions = {
+        http.routers.dashboard = {
+          rule = "Host(`traefik.localhost`)";
+          service = "api@internal";
+        };
       };
     };
-    dynamicConfigOptions = {
-      http.routers.dashboard = {
-        rule = "Host(`traefik.localhost`)";
-        service = "api@internal";
-      };
+
+    home.packages = with pkgs; [
+      lazydocker
+      podman-tui
+      devcontainer-podman
+      podman-compose
+    ];
+
+    # not using home-manager
+    # services.podman.enable = true;
+    xdg.configFile."containers/policy.json".source = "${pkgs.skopeo.src}/default-policy.json";
+
+    programs.fish.completions = {
+      podman.body = ''
+        ${pkgs.podman}/bin/podman completion fish | source
+      '';
     };
-  };
-
-  home.packages = with nixpkgs-unstable; [
-    lazydocker
-    podman-tui
-    devcontainer-podman
-    podman-compose
-  ];
-
-  # not using home-manager
-  # services.podman.enable = true;
-  xdg.configFile."containers/policy.json".source = "${pkgs.skopeo.src}/default-policy.json";
-
-  programs.fish.completions = {
-    podman.body = ''
-      ${nixpkgs-unstable.podman}/bin/podman completion fish | source
-    '';
   };
 }

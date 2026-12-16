@@ -6,37 +6,46 @@
 }:
 let
   cfg = config.services.t14-micmuteled;
-  script = pkgs.writeShellScript "t14-micmuteled-daemon" (builtins.readFile ./t14s-micmuteled.sh);
+  uid = toString cfg.userId;
+  session = "user@${uid}.service";
+  # OpenFile separates the path and descriptor name with a colon.
+  brightness = lib.replaceStrings [ ":" ] [ "\\x3a" ] cfg.ledBrightness;
 in
 {
-  options.services.t14-micmuteled = with lib.types; {
-    enable = lib.mkEnableOption "tweak to make micmute led work on t14 laptop";
+  options.services.t14-micmuteled = {
+    enable = lib.mkEnableOption "ThinkPad LED for the default microphone's mute state";
     ledBrightness = lib.mkOption {
-      type = str;
+      type = lib.types.str;
       default = "/sys/class/leds/platform::micmute/brightness";
-      description = "Path to the target led to control";
+      description = "Sysfs brightness attribute of the microphone mute LED";
     };
     userId = lib.mkOption {
-      type = int;
+      type = lib.types.int;
       default = 1000;
-      description = "User id to select the right pipewire socket";
+      description = "UID of the user running PipeWire";
     };
   };
 
   config = lib.mkIf cfg.enable {
     systemd.services.t14-micmuteled = {
-      description = "ThinkPad T14 Mic Mute Led Tweak";
-      after = [ "network.target" ];
-      path = [
-        pkgs.pipewire
-        pkgs.jq
-      ];
-      serviceConfig = {
-        ExecStart = ''${pkgs.bash}/bin/bash ${script} "${cfg.ledBrightness}" ${toString cfg.userId}'';
-        Restart = "always";
-        Type = "simple";
+      description = "Follow the default PipeWire microphone on the ThinkPad mute LED";
+      after = [ session ];
+      partOf = [ session ];
+      wantedBy = [ session ];
+      environment = {
+        XDG_RUNTIME_DIR = "/run/user/${uid}";
+        PULSE_SERVER = "unix:/run/user/${uid}/pulse/native";
       };
-      wantedBy = [ "default.target" ];
+      serviceConfig = {
+        # Pass just the brightness descriptor. The audio client runs as the user.
+        OpenFile = "${brightness}:micmute";
+        User = uid;
+        ExecStart = lib.getExe pkgs.t14-micmuteled;
+        Restart = "on-failure";
+        RestartSec = 5;
+        NoNewPrivileges = true;
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+      };
     };
   };
 }

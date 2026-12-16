@@ -10,11 +10,11 @@
 
 let
   pname = "helium";
-  version = "0.14.6.1";
+  version = "0.23.1.1";
 
   src = fetchurl {
     url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-${version}-x86_64.AppImage";
-    hash = "sha256-qdM1Qysx5OOBwzr6A6tyPIfZcHxn2YkIPedGelvbk7I=";
+    hash = "sha256-wnixBfFwhBQCVGAizUwTXXyxfsbfLhK9olcHcfwMsLY=";
   };
 
   # Extract the vendor AppImage into the Nix store without patching its payload.
@@ -49,6 +49,7 @@ stdenvNoCC.mkDerivation {
     makeWrapper ${contents}/opt/helium/helium "$out/bin/helium" \
       --prefix LD_LIBRARY_PATH : ${lib.escapeShellArg libraryPath} \
       --set-default CHROME_VERSION_EXTRA appimage-nix-store \
+      --set CHROME_WRAPPER ${pname} \
       ${lib.concatMapStringsSep " " (arg: "--add-flags ${lib.escapeShellArg arg}") commandLineArgs}
 
     install -m 0444 ${contents}/helium.desktop "$out/share/applications/helium.desktop"

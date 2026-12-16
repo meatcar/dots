@@ -1,9 +1,9 @@
 {
-  nixpkgs-unstable,
+  pkgs,
   ...
 }:
 let
-  inherit (nixpkgs-unstable) pocket-tts;
+  inherit (pkgs) pocket-tts;
 in
 {
   home.packages = [ pocket-tts ];

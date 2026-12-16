@@ -1,4 +1,4 @@
-{ config, nixpkgs-unstable, ... }:
+{ config, ... }:
 {
   # NOTE: HM links the shipped unit but leaves starting it to D-Bus activation.
   # Bind it to the session instead: `ghostty +new-window` is an IPC client, so
@@ -8,7 +8,6 @@
 
   programs.ghostty = {
     enable = true;
-    package = nixpkgs-unstable.ghostty;
     enableBashIntegration = true;
     enableFishIntegration = true;
     settings = {
@@ -26,6 +25,9 @@
       quit-after-last-window-closed = false;
       shell-integration-features = true;
       gtk-single-instance = true;
+      # NOTE: io_uring waits count as iowait and trip netdata's iowait alarm.
+      # see https://github.com/ghostty-org/ghostty/discussions/9474
+      async-backend = "epoll";
     };
   };
 }

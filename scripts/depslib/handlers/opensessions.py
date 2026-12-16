@@ -2,6 +2,7 @@ import re
 
 from ..core import (
     DependencyError,
+    bumped,
     match_one,
     refresh_hash,
     release_asset,
@@ -46,9 +47,12 @@ def update(context):
     source_hash, binary_hash = hashes(source)
     release = context.latest_release(REPO, include_prereleases=True)
     version = release["tag_name"].removeprefix("v")
+    if version == old_version:
+        return bumped(old_version, version)
     release_asset(release, ["opensessions-sidebar-x86_64-unknown-linux-gnu.tar.gz"])
 
     replace_exact(source, f'version = "{old_version}";', f'version = "{version}";')
     refresh_hash(context, source, source_hash, f"{ATTRIBUTE}.src")
     refresh_hash(context, source, binary_hash, ATTRIBUTE)
     check(context)
+    return bumped(old_version, version)

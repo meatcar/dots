@@ -34,7 +34,6 @@ return {
   },
   { 'Konfekt/FastFold',                lazy = false }, -- speed up folding for big files
   { 'aymericbeaumet/symlink.vim',      lazy = false }, -- follow symlinks
-  { 'ConradIrwin/vim-bracketed-paste', lazy = false }, -- better paste in supported terminals
   { 'jghauser/mkdir.nvim',             lazy = false }, -- create directory when :e unknown/paths
 
   {
@@ -164,16 +163,6 @@ return {
       vim.keymap.set({ 'n', 'x', 'o' }, 's', '<Plug>(leap)')
       vim.keymap.set('n', 'S', '<Plug>(leap-from-window)')
     end,
-  },
-
-  { -- easy commenting with gcc
-    'numToStr/Comment.nvim',
-    keys = {
-      { "gc", mode = { 'n', 'v' } },
-      { "gb", mode = { 'n', 'v' } },
-    },
-    main = 'Comment',
-    opts = {},
   },
 
   { -- quickly delete multiple buffers based on the conditions provided

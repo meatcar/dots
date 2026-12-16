@@ -19,9 +19,6 @@
     tpm2-tss
   ];
 
-  # Ensure bootspec is enabled
-  boot.bootspec.enable = lib.mkDefault true;
-
   # Lanzaboote replaces the systemd-boot module
   boot.loader.systemd-boot.enable = lib.mkForce (!config.boot.lanzaboote.enable);
 

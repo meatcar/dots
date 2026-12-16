@@ -22,15 +22,20 @@ in
   "gcalClientSecret.age".publicKeys = users;
   "spotifyClientId.age".publicKeys = users;
   "spotifyClientSecret.age".publicKeys = users;
-  "cliProxyApiEnv.age".publicKeys = users;
+  # CLIProxyAPI client key only, no env wrapper
+  "cliProxyApiKey.age".publicKeys = users;
   # SEARXNG_SECRET: flask session key and image-proxy HMAC
   "searxngEnv.age".publicKeys = users;
+  "nogonToken.age".publicKeys = users;
   "nixConfAccessTokens.age".publicKeys = users;
-  "paseoEnv.age".publicKeys = systems;
   "resticPersistEnvironment.age".publicKeys = systems;
   "userPassword.age".publicKeys = systems;
   # NOTE: WireGuard private key only; public configuration is in modules/wireguard.
   "wireguard.age".publicKeys = systems;
+  # nix-daemon SSH key for eu.nixbuild.net remote builds
+  "nixbuildKey.age".publicKeys = systems;
   # tracker dynamic-ip endpoint + session cookie, as a curl config
   "dynip.age".publicKeys = users;
+  # Bearer token for git-push-watch WebSocket subscriber
+  "gitPushSubscriberToken.age".publicKeys = users;
 }

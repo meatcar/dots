@@ -1,10 +1,18 @@
 local keymaps = require 'core/keymaps'
 
 local signs = { Error = '󰅚', Warn = '', Hint = '󰌶', Info = '󰋽' }
+local sign_text, sign_numhl = {}, {}
 for type, icon in pairs(signs) do
-  local hl = ('DiagnosticSign%s'):format(type)
-  vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
+  local severity = vim.diagnostic.severity[type:upper()]
+  sign_text[severity] = icon
+  sign_numhl[severity] = 'DiagnosticSign' .. type
 end
+vim.diagnostic.config {
+  signs = { text = sign_text, numhl = sign_numhl },
+  virtual_lines = false,
+  virtual_text = true,
+  update_in_insert = true,
+}
 
 return {
   {
@@ -105,6 +113,15 @@ return {
         on_attach = on_attach,
       })
 
+      -- TODO: remove when nvim includes fix: async root_dir start errors on wiped buffer
+      -- see https://github.com/neovim/neovim/pull/42488
+      local lsp_start = vim.lsp.start
+      ---@diagnostic disable-next-line: duplicate-set-field
+      vim.lsp.start = function(config, opts)
+        if opts and opts.bufnr and not vim.api.nvim_buf_is_valid(opts.bufnr) then return end
+        return lsp_start(config, opts)
+      end
+
       for server, config in pairs(servers) do
         vim.lsp.config(server, config)
         vim.lsp.enable(server)
@@ -132,33 +149,19 @@ return {
   {
     -- show all LSP errors
     'folke/trouble.nvim',
+    cmd = 'Trouble',
     keys = {
-      { '<leader>ol', '<Cmd>TroubleToggle<CR>',                desc = 'LSP List' },
-      { '<leader>lr', '<Cmd>TroubleToggle lsp_references<CR>', desc = 'References' },
+      { '<leader>ol', '<Cmd>Trouble diagnostics toggle<CR>',    desc = 'LSP List' },
+      { '<leader>lr', '<Cmd>Trouble lsp_references toggle<CR>', desc = 'References' },
     },
-    opts = {
-      use_lsp_diagnostic_signs = false,
-    },
-  },
-
-  {
-    'https://git.sr.ht/~whynothugo/lsp_lines.nvim',
-    event = me.o.events.buf_early,
-    config = function()
-      require('lsp_lines').setup()
-      vim.diagnostic.config {
-        virtual_lines = false,
-        virtual_text = true,
-        update_in_insert = true,
-      }
-    end,
+    opts = {},
   },
 
   {
     'cshuaimin/ssr.nvim',
     keys = {
       {
-        '<leader>sr',
+        '<leader>sR',
         function()
           require('ssr').open()
         end,
@@ -181,10 +184,9 @@ return {
   {
     'j-hui/fidget.nvim',
     event = me.o.events.verylazy,
-    tag = 'legacy',
     opts = {
-      text = { spinner = 'dots' },
-      window = { blend = 0 }
+      progress = { display = { progress_icon = { pattern = 'dots' } } },
+      notification = { window = { winblend = 0 } },
     },
   },
 

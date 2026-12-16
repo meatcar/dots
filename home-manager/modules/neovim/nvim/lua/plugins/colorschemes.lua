@@ -65,24 +65,14 @@ return {
     'AvengeMedia/base46',
     opts = {},
   },
-  {
-    'liuchengxu/space-vim-theme',
-    lazy = false,
-  },
+  { 'liuchengxu/space-vim-theme' },
 
-  {
-    'bluz71/vim-moonfly-colors',
-    lazy = false,
-  },
+  { 'bluz71/vim-moonfly-colors' },
 
-  {
-    'B4mbus/oxocarbon-lua.nvim',
-    lazy = false,
-  },
+  { 'B4mbus/oxocarbon-lua.nvim' },
 
   {
     'https://gitlab.com/protesilaos/tempus-themes-vim', -- accessible themes
-    lazy = false,
     init = function()
       vim.g.tempus_enforce_background_color = true
     end,
@@ -91,7 +81,6 @@ return {
   {
     'ellisonleao/gruvbox.nvim',
     dependencies = 'rktjmp/lush.nvim',
-    lazy = false,
     init = function()
       vim.g.gruvbox_italic = true
       vim.g.gruvbox_invert_selection = false
@@ -102,20 +91,15 @@ return {
   },
   {
     'marko-cerovac/material.nvim',
-    lazy = false,
     init = function()
       vim.g.material_lighter_contrast = true
     end,
   },
 
-  {
-    'folke/tokyonight.nvim',
-    lazy = false,
-  },
+  { 'folke/tokyonight.nvim' },
   {
     'projekt0n/github-nvim-theme',
     main = 'github-theme',
-    lazy = false,
     opts = {
       options = {
         darken = { -- Darken floating windows and sidebar-like windows

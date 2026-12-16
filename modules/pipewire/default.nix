@@ -25,7 +25,38 @@ in
     alsa.support32Bit = true;
     # jack.enable = true;
     wireplumber.extraScripts."bluetooth-fallback.lua" = builtins.readFile ./bluetooth-fallback.lua;
+    wireplumber.extraScripts."source-ranking.lua" = builtins.readFile ./source-ranking.lua;
+    wireplumber.extraScripts."egpu-hdmi-sinks.lua" = builtins.readFile ./egpu-hdmi-sinks.lua;
     wireplumber.configPackages = [
+      (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/20-egpu-hdmi-sinks.conf" ''
+        wireplumber.components = [
+          {
+            name = egpu-hdmi-sinks.lua
+            type = script/lua
+            provides = hooks.device.egpu-hdmi-sinks
+          }
+        ]
+        wireplumber.profiles = {
+          main = {
+            hooks.device.egpu-hdmi-sinks = required
+          }
+        }
+      '')
+      (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/20-source-ranking.conf" ''
+        wireplumber.components = [
+          {
+            name = source-ranking.lua
+            type = script/lua
+            provides = hooks.default-nodes.source-ranking
+            requires = [ metadata.default ]
+          }
+        ]
+        wireplumber.profiles = {
+          main = {
+            hooks.default-nodes.source-ranking = required
+          }
+        }
+      '')
       (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/20-bluetooth-fallback.conf" ''
         wireplumber.components = [
           {
@@ -35,8 +66,10 @@ in
             requires = [ metadata.default ]
           }
         ]
-        wireplumber.profiles.main = {
-          hooks.default-nodes.bluetooth-fallback = required
+        wireplumber.profiles = {
+          main = {
+            hooks.default-nodes.bluetooth-fallback = required
+          }
         }
       '')
       (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/10-bluez.conf" ''
@@ -77,38 +110,22 @@ in
           },
         ]
       '')
-      # eGPU HDMI/DP outputs. The eGPU PCI address is not stable across hotplug,
-      # so match on card name and ELD-derived alsa.name, and pin node.name:
-      # WirePlumber keys the remembered default, volume and route on it. Only the
-      # TV gets audio; hide the C27JG5x and the portless outputs (no ELD, generic
-      # "HDMI <n>" name).
+      # eGPU HDMI/DP outputs. ACP sets alsa.name to the ELD monitor name only
+      # if the ELD is valid at node creation, which eGPU hotplug races. Disable
+      # every card sink; egpu-hdmi-sinks.lua creates sinks from the route ELD.
       (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/10-rename-hdmi.conf" ''
         monitor.alsa.rules = [
           {
-            matches = [
-              {
-                alsa.card_name = "HDA ATI HDMI"
-                alsa.name = "LG TV SSCR2"
-              }
-            ]
+            matches = [{ device.name = "~alsa_card.*", api.alsa.card.name = "HDA ATI HDMI" }]
             actions = {
               update-props = {
-                node.name = "egpu-tv"
-                node.description = "eGPU LG TV"
+                # NOTE: Samsung uses PCM 8 / HDMI3; node.disabled does not hide card routes.
+                api.acp.hidden-ports = [ "[Out] HDMI3" ]
               }
             }
           }
           {
-            matches = [
-              {
-                alsa.card_name = "HDA ATI HDMI"
-                alsa.name = "C27JG5x"
-              }
-              {
-                alsa.card_name = "HDA ATI HDMI"
-                alsa.name = "~HDMI [0-9]+"
-              }
-            ]
+            matches = [{ alsa.card_name = "HDA ATI HDMI", media.class = "Audio/Sink" }]
             actions = { update-props = { node.disabled = true } }
           }
         ]

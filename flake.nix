@@ -5,19 +5,9 @@
     extra-substituters = [
       "https://cache.nixos.org"
       "https://nix-community.cachix.org"
-      "https://wurzelpfropf.cachix.org" # ragenix
       "https://ghostty.cachix.org"
-      "https://cache.lantian.pub/lantian" # nix-cachyos-kernel
       "https://cache.numtide.com" # llm-agents.nix
-    ];
-    extra-trusted-public-keys = [
-      "cache.nixos.org:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "nix-community.cachix.org:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "wurzelpfropf.cachix.org-1:ilZwK5a6wJqVr7Fyrzp4blIEkGK+LJT0QrpWr1qBNq0="
-      "ghostty.cachix.org:QB389yTa6gTyneehvqG58y0WnHjQOqgnA+wBnpWWxns="
-      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      "https://nyx-cache.chaotic.cx" # chaotic (cachyos kernel)
     ];
   };
 
@@ -26,8 +16,15 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     # rest
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.11";
+    nixpkgs-unstable-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     agenix = {
       # secrets
       url = "github:yaxitech/ragenix";
@@ -47,14 +44,9 @@
     # hardware incantations
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixos-wsl = {
-      url = "github:nix-community/NixOS-WSL";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    vscode-server.url = "github:nix-community/nixos-vscode-server";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,12 +60,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dank-greeter = {
-      url = "github:AvengeMedia/dank-greeter/v1.6.2";
+      url = "github:duxlabs-dev/dux-greeter/v2.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # HEAD outruns the lantian attic cache by ~a day; after updating, re-pin
-    # to a cached kernel with scripts/deps update cachyos-kernel
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
+    # nyxpkgs-unstable only advances once its builds are cached; no follows, or the cache misses
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     handy = {
       url = "github:cjpais/Handy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -85,6 +76,15 @@
     oyui = {
       url = "github:emilien-jegou/oyui";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.rust-overlay.follows = "rust-overlay";
+    };
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    figma-linux-next = {
+      url = "github:arximus88/figma-linux-next/dev";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     amp-completions = {
       url = "github:meatcar/amp-completions";
@@ -94,8 +94,10 @@
       url = "github:numtide/llm-agents.nix";
     };
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix"; # no inputs to follow
-    paseo = {
-      url = "github:getpaseo/paseo";
+    nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0"; # no inputs to follow
+    awtrix-pipewire-on-air.url = "github:meatcar/awtrix-pipewire-on-air";
+    bw-broker = {
+      url = "git+ssh://git@github.com/meatcar/bw-broker";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -116,10 +118,6 @@
       url = "github:kidonng/vscode.fish";
       flake = false;
     };
-    firefox-arcwtf = {
-      url = "github:KiKaraage/ArcWTF";
-      flake = false;
-    };
     catppuccin-bat = {
       url = "github:catppuccin/bat";
       flake = false;
@@ -129,7 +127,7 @@
       flake = false;
     };
     catppuccin-swaync = {
-      url = "https://github.com/catppuccin/swaync/releases/download/v0.2.3/mocha.css";
+      url = "https://github.com/catppuccin/swaync/releases/download/v1.0.1/catppuccin-mocha.css";
       flake = false;
     };
     tinted-jjui = {
@@ -140,174 +138,20 @@
 
   outputs =
     inputs:
-    let
-      nixpkgsConfig = {
-        config = {
-          allowUnfree = true;
-        };
-        overlays = [
-          inputs.nix-cachyos-kernel.overlays.pinned
-          (import ./overlays/bun-cve-2026-111497.nix)
-          (final: _prev: {
-            helium = final.callPackage ./pkgs/helium { };
-            opensessions = final.callPackage ./pkgs/opensessions { };
-            rodney = final.callPackage ./pkgs/rodney { };
-            qe-mac-apid = final.callPackage ./pkgs/qe-mac-apid { };
-            weave-merge = final.callPackage ./pkgs/weave { };
-          })
-        ];
-      };
-      specialArgs = {
-        inherit inputs;
-        # upstream-built packages, served by cache.numtide.com
-        llm-agents = inputs.llm-agents.packages.x86_64-linux;
-      };
-      extraSpecialArgs = specialArgs;
-    in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [ "x86_64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
 
       imports = [
+        ./flake-modules/pkgs.nix
         ./flake-modules/devshell.nix
         ./flake-modules/treefmt.nix
         ./flake-modules/checks.nix
+        ./flake-modules/nixos.nix
+        ./flake-modules/darwin.nix
+        ./flake-modules/home.nix
       ];
-
-      perSystem =
-        {
-          pkgs,
-          system,
-          ...
-        }:
-        {
-          # expose nixpkgs + overlays for CLI use via nix
-          # e.g. `nix search . <query>`, `nix run dots#nvim`
-          _module.args.pkgs = import inputs.nixpkgs (
-            {
-              inherit system;
-            }
-            // nixpkgsConfig
-          );
-
-          legacyPackages = pkgs;
-        };
-
-      flake = {
-        nixosConfigurations =
-          let
-            mkSystem =
-              system: extraModules:
-              let
-                nixpkgs-unstable = import inputs.nixpkgs-unstable (
-                  {
-                    inherit system;
-                  }
-                  // nixpkgsConfig
-                );
-              in
-              inputs.nixpkgs.lib.nixosSystem {
-                specialArgs = specialArgs // {
-                  inherit nixpkgs-unstable;
-                };
-                system = "x86_64-linux";
-                modules = extraModules ++ [
-                  { nixpkgs = nixpkgsConfig; }
-                  inputs.home-manager.nixosModules.home-manager
-                  {
-                    home-manager = {
-                      extraSpecialArgs = extraSpecialArgs // {
-                        inherit nixpkgs-unstable;
-                      };
-                      # Don't hard-fail activation when a runtime-replaced file
-                      # (e.g. GTK rewriting recently-used.xbel over its managed
-                      # symlink, impermanence#107) is in the way; back it up to
-                      # <file>.hm-bak and relink instead.
-                      backupFileExtension = "hm-bak";
-                    };
-                  }
-                ];
-              };
-          in
-          {
-            watson = mkSystem "x86_64-linux" [
-              inputs.agenix.nixosModules.default
-              inputs.disko.nixosModules.disko
-              inputs.impermanence.nixosModules.impermanence
-              inputs.lanzaboote.nixosModules.lanzaboote
-              inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t14s-amd-gen4
-              ./systems/watson
-              {
-                home-manager.users.meatcar =
-                  { ... }:
-                  {
-                    imports = [
-                      inputs.agenix.homeManagerModules.default
-                      inputs.zen-browser.homeModules.default
-                      inputs.dank-material-shell.homeModules.dank-material-shell
-                      # inputs.dank-material-shell.homeModules.niri
-                      ./home-manager/systems/watson
-                      ./crypt/hm-me.nix
-                    ];
-                    nixpkgs = nixpkgsConfig;
-                    home.stateVersion = "26.05";
-                  };
-              }
-            ];
-            iso = mkSystem "x86_64-linux" [
-              {
-                system.stateVersion = "26.05";
-                boot.zfs.forceImportRoot = false;
-              }
-              (
-                {
-                  pkgs,
-                  modulesPath,
-                  ...
-                }:
-                {
-                  imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix") ];
-                  environment.systemPackages = [ pkgs.neovim ];
-                  isoImage.forceTextMode = true;
-                }
-              )
-            ];
-          };
-
-        homeConfigurations =
-          let
-            system = "x86_64-linux";
-            pkgs = import inputs.nixpkgs (
-              {
-                inherit system;
-              }
-              // nixpkgsConfig
-            );
-            nixpkgs-unstable = import inputs.nixpkgs-unstable (
-              {
-                inherit system;
-              }
-              // nixpkgsConfig
-            );
-          in
-          {
-            deck = inputs.home-manager.lib.homeManagerConfiguration {
-              inherit pkgs;
-              extraSpecialArgs = extraSpecialArgs // {
-                inherit nixpkgs-unstable;
-              };
-              modules = [
-                ./home-manager/systems/steamdeck.nix
-                {
-                  nixpkgs.config = nixpkgsConfig.config;
-                  home = rec {
-                    username = "deck";
-                    homeDirectory = "/home/${username}";
-                    stateVersion = "23.05";
-                  };
-                }
-              ];
-            };
-          };
-      };
     };
 }

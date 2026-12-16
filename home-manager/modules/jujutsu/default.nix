@@ -3,23 +3,23 @@
   inputs,
   lib,
   pkgs,
-  nixpkgs-unstable,
   ...
 }:
 let
   # TODO: drop once oyui flake adds oniguruma to buildInputs (cargoSetupHook forces system libonig).
   # see https://github.com/NixOS/nixpkgs/commit/44cddf92c432
   oyui = inputs.oyui.packages.${pkgs.stdenv.hostPlatform.system}.oyui.overrideAttrs (old: {
-    buildInputs = (old.buildInputs or [ ]) ++ [ nixpkgs-unstable.oniguruma ];
+    buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.oniguruma ];
   });
 in
 {
-  imports = [ ./jjui.nix ];
+  imports = [
+    ../me.nix
+    ./jjui.nix
+  ];
   home.packages =
-    (with nixpkgs-unstable; [
+    (with pkgs; [
       lazyjj
-    ])
-    ++ (with pkgs; [
       watchman
       meld
     ])
@@ -36,21 +36,19 @@ in
     in
     {
       enable = true;
-      package = nixpkgs-unstable.jujutsu;
+      package = lib.mkDefault pkgs.jujutsu;
       settings = {
-        user = {
-          name = "Denys Pavlov";
-          email = "github@denys.me";
-        };
         signing = {
           behavior = "drop";
           backend = "ssh";
           key = config.programs.git.settings.user.signingKey;
           backends.ssh = {
-            program = "${lib.getExe' pkgs._1password-gui "op-ssh-sign"}";
+            program = config.programs.git.settings.gpg.ssh.program;
+            allowed-signers = config.programs.git.settings.gpg.ssh.allowedSignersFile;
           };
         };
-        git.sign-on-push = true;
+        # NOTE: jj 0.47 defaults this to none(); "~signed() & mine()" is what git.sign-on-push = true migrated to.
+        revsets.git-sign-on-push = lib.mkIf config.me.signing.enable "~signed() & mine()";
         # Settings from https://oppi.li/posts/configuring_jujutsu/
         template-aliases = {
           "format_timestamp(timestamp)" = "timestamp.ago()";
@@ -58,7 +56,7 @@ in
         };
         templates = {
           git_push_bookmark = ''
-            "meatcar/push-" ++ change_id.short()
+            "${config.me.identity.username}/push-" ++ change_id.short()
           '';
           log_node = ''
             label("node",
@@ -251,6 +249,7 @@ in
                 "-c"
                 ''
                   set -eu
+                  export NO_AGENT_TRAILERS=1
                   rm -f "$right/JJ-INSTRUCTIONS"
                   git -C "$left" init -q
                   git -C "$left" add -A
@@ -269,7 +268,7 @@ in
           in
           {
             weave = {
-              program = "${lib.getExe' pkgs.weave-merge "weave-driver"}";
+              program = "${lib.getExe' pkgs.weave "weave-driver"}";
               merge-args = [
                 "$base"
                 "$left"
@@ -311,6 +310,10 @@ in
           };
         ui = {
           default-command = "status";
+          editor = [
+            "nvim"
+            "+$line"
+          ];
           merge-editor = "weave";
           diff-editor = "oyui";
           diff-instructions = false;
@@ -324,7 +327,11 @@ in
         };
         "--scope" = [
           {
-            "--when".repositories = [ "/git/hub/alipes" ];
+            # NOTE: watson also mounts gitRoot at ~/git, and jj does not resolve mounts.
+            "--when".repositories = lib.unique [
+              "${config.me.gitRoot}/hub/alipes"
+              "${config.home.homeDirectory}/git/hub/alipes"
+            ];
             user.email = "denysp@alipes.com";
           }
         ];

@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -13,41 +14,84 @@ let
     #
     # What, Why, not how.
     #'';
+  alipesEmail = "denysp@alipes.com";
+  # NOTE: watson also mounts gitRoot at ~/git, and gitdir: does not see through mounts.
+  alipesDirs = lib.unique [
+    "${config.me.gitRoot}/hub/alipes"
+    "${config.home.homeDirectory}/git/hub/alipes"
+  ];
+  signerEmails = lib.unique [
+    config.me.identity.email
+    config.me.identity.jjEmail
+    alipesEmail
+  ];
+  allowedSigners = pkgs.writeText "allowed_signers" (
+    lib.concatMapStrings (key: ''
+      ${lib.concatStringsSep "," signerEmails} namespaces="git" ${key}
+    '') ([ config.me.signing.key ] ++ config.me.signing.retiredKeys)
+  );
+  prePushSigned = pkgs.writeShellApplication {
+    name = "git-pre-push-signed";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnused
+    ];
+    text = builtins.readFile ./pre-push-signed.sh;
+  };
 in
 {
-  imports = [ ../mr ];
+  imports = [
+    ../me.nix
+    ../1password/packages.nix
+    ../mr
+    ./repos
+    ./lazygit.nix
+  ];
 
   programs.git = {
     enable = true;
     package = pkgs.gitFull;
     lfs.enable = true;
     settings = {
-      user.name = "Denys Pavlov";
-      user.email = "me@denys.me";
-      user.signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBcq01gh2tn/+hcm75N3LnS003mUBjXcT6qNndMhObPO";
+      user.signingKey = config.me.signing.key;
       commit.template = "${gitmessage}";
 
       gpg = {
         format = "ssh";
+        ssh = {
+          # FIXME: hardcoded app path; check pkgs._1password-gui darwin support later
+          program =
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+            else
+              lib.getExe' config.programs._1password-gui.package "op-ssh-sign";
+          allowedSignersFile = "${allowedSigners}";
+        };
       };
       commit = {
-        gpgsign = true;
+        gpgsign = config.me.signing.enable;
+      };
+      hook.require-signed = lib.mkIf config.me.signing.enable {
+        event = "pre-push";
+        command = lib.getExe prePushSigned;
       };
     };
     includes = [
       { path = ./config; }
       { path = "${inputs.catppuccin-delta}/catppuccin.gitconfig"; }
+    ]
+    ++ lib.concatMap (dir: [
       {
-        condition = "gitdir:~/git/hub/alipes/**";
+        condition = "gitdir:${dir}/**";
         contents = {
-          user.email = "denysp@alipes.com";
+          user.email = alipesEmail;
         };
       }
       {
-        condition = "gitdir:~/git/hub/alipes/**";
-        path = "~/git/hub/alipes/.gitconfig";
+        condition = "gitdir:${dir}/**";
+        path = "${dir}/.gitconfig";
       }
-    ];
+    ]) alipesDirs;
     attributes = [
       "*.c     diff=cpp"
       "*.h     diff=cpp"
@@ -110,37 +154,7 @@ in
     };
   };
 
-  programs.lazygit = {
-    enable = true;
-    settings = {
-      reporting = "off";
-      disableStartupPopups = true;
-      gui = {
-        showFileTree = true;
-        nerdFontsVersion = "3";
-        useHunkModeInStagingView = false;
-        theme = {
-          selectedLineBgColor = [ "reverse" ];
-          selectedRangeBgColor = [ "reverse" ];
-        };
-      };
-      git.autoFetch = false;
-      git.pagers = [
-        {
-          colorArg = "always";
-          pager = "${pkgs.delta}/bin/delta --paging=never";
-        }
-      ];
-    };
-  };
-
   programs.fish.shellInit = ''
     set -x DELTA_FEATURES "+$(get-theme)"
-  '';
-
-  # NOTE: erase first, carapace claims lazygit with a coarser spec
-  programs.fish.completions.lazygit.body = ''
-    complete -e -c lazygit
-    ${config.programs.lazygit.package}/bin/lazygit completion fish | source
   '';
 }

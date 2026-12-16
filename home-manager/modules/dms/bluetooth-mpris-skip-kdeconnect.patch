@@ -1,0 +1,30 @@
+--- a/share/quickshell/dms/Services/MprisController.qml
++++ b/share/quickshell/dms/Services/MprisController.qml
+@@ -11,6 +11,9 @@
+ 
+     // playerctld mirrors whichever player is active and advertises shuffle/loop the real player may lack
+     readonly property string _playerctldBusName: "org.mpris.MediaPlayer2.playerctld"
++    // KDE Connect mirrors another device's players; this machine's Bluetooth commands must not reach that device
++    readonly property string _kdeconnectBusPrefix: "org.mpris.MediaPlayer2.kdeconnect."
++    readonly property MprisPlayer _bluetoothPlayer: activePlayer && !(activePlayer.dbusName || "").startsWith(_kdeconnectBusPrefix) ? activePlayer : null
+ 
+     readonly property list<MprisPlayer> availablePlayers: {
+         const players = Mpris.players.values.filter(p => p.dbusName !== _playerctldBusName);
+@@ -501,7 +504,7 @@
+     }
+ 
+     function _mprisSnapshot(enabled: bool, lease: string): var {
+-        const player = enabled ? activePlayer : null;
++        const player = enabled ? _bluetoothPlayer : null;
+         return {
+             "lease": lease,
+             "enabled": enabled,
+@@ -537,7 +540,7 @@
+     }
+ 
+     function _dispatchMPRISCommand(command: string): void {
+-        if (!SettingsData.bluetoothMprisEnabled || !DMSService.mprisCommandLease)
++        if (!SettingsData.bluetoothMprisEnabled || !DMSService.mprisCommandLease || !_bluetoothPlayer)
+             return;
+         switch (command) {
+         case "play":

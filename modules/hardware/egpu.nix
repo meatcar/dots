@@ -1,7 +1,8 @@
 { pkgs, ... }:
 let
-  # sudo (the setuid wrapper) and niri (must match the running compositor) come
-  # from the system PATH; only the plain CLI tools are pinned here.
+  # sudo (the setuid wrapper), systemctl (must match the running systemd) and
+  # niri (must match the running compositor) come from the system PATH; only
+  # the plain CLI tools are pinned here.
   egpu-undock = pkgs.writeShellApplication {
     name = "egpu-undock";
     runtimeInputs = [
@@ -22,6 +23,9 @@ in
   environment.systemPackages = [ egpu-undock ];
 
   boot.kernelParams = [
+    # keep the BIOS-authorized PCIe tunnel so the eGPU drives clamshell displays
+    # from initrd. A reset drops the link mid-probe; the oops leaves the iGPU unbound.
+    "thunderbolt.host_reset=0"
     # see https://docs.kernel.org/gpu/amdgpu/module-parameters.html
     # never runtime-power-down the eGPU; BACO wake over a TB tunnel hangs.
     "amdgpu.runpm=0"

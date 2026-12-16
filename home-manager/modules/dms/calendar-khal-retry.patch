@@ -1,0 +1,98 @@
+--- a/share/quickshell/dms/Services/CalendarKhalBackend.qml
++++ b/share/quickshell/dms/Services/CalendarKhalBackend.qml
+@@ -20,12 +20,17 @@
+     property string dateFormat: "MM/dd/yyyy"
+ 
+     function checkAvailability() {
+-        if (_checked || !enabled)
++        if (_checked || !enabled || formatProcess.running || checkProcess.running)
+             return;
+-        _checked = true;
+         formatProcess.running = true;
+     }
+ 
++    function availabilityFailed(message) {
++        if (lastError !== message)
++            log.warn(message);
++        lastError = message;
++    }
++
+     onEnabledChanged: checkAvailability()
+ 
+     function loadCurrentMonth() {
+@@ -61,28 +66,43 @@
+ 
+     Component.onCompleted: checkAvailability()
+ 
++    Timer {
++        interval: 30000
++        running: root.enabled && !root._checked && !root.installed
++        repeat: true
++        onTriggered: root.checkAvailability()
++    }
++
+     Process {
+         id: formatProcess
+ 
+         command: ["khal", "printformats"]
+         running: false
+         onExited: exitCode => {
+-            if (exitCode === 127)
++            if (exitCode === 127) {
++                root._checked = true;
+                 return;
++            }
++            if (exitCode !== 0) {
++                root.availabilityFailed("khal printformats failed (exit code: " + exitCode + "): " + formatErrors.text.trim());
++                return;
++            }
++            let lines = formatOutput.text.split('\n');
++            for (let line of lines) {
++                if (!line.startsWith('dateformat:'))
++                    continue;
++                let formatExample = line.substring(line.indexOf(':') + 1).trim();
++                root.dateFormat = root._parseDateFormat(formatExample);
++                break;
++            }
+             checkProcess.running = true;
+         }
+ 
+         stdout: StdioCollector {
+-            onStreamFinished: {
+-                let lines = text.split('\n');
+-                for (let line of lines) {
+-                    if (!line.startsWith('dateformat:'))
+-                        continue;
+-                    let formatExample = line.substring(line.indexOf(':') + 1).trim();
+-                    root.dateFormat = root._parseDateFormat(formatExample);
+-                    break;
+-                }
+-            }
++            id: formatOutput
++        }
++        stderr: StdioCollector {
++            id: formatErrors
+         }
+     }
+ 
+@@ -93,8 +113,18 @@
+         running: false
+         onExited: exitCode => {
+             root.installed = (exitCode === 0);
+-            if (root.installed)
+-                root.loadCurrentMonth();
++            if (!root.installed) {
++                root.availabilityFailed("khal list today failed (exit code: " + exitCode + "): " + checkErrors.text.trim());
++                return;
++            }
++            root._checked = true;
++            root.lastError = "";
++            root.loadCurrentMonth();
++        }
++
++        stdout: StdioCollector {}
++        stderr: StdioCollector {
++            id: checkErrors
+         }
+     }
+ 

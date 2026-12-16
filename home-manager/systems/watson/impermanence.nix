@@ -50,7 +50,6 @@
       # ".config/monitors.xml"
       # ".config/mimeapps.list"
       ".clasprc.json" # for clasp gscript upload tool
-      ".config/apps.json" # for gearlever. Doesn't make a subdir.
       ".claude.json"
       # NOTE: recently-used.xbel and user-places.xbel don't survive single-file
       # persistence; handled by copyPaths and mkOutOfStoreSymlink above
@@ -66,6 +65,7 @@
       ".local/bin"
       ".local/share/applications"
       ".local/share/fonts"
+      ".local/share/icons"
       ".local/share/man"
       ".local/share/nix"
       ".local/state/home-manager"
@@ -75,9 +75,19 @@
         directory = ".agentsview";
         mode = "0700";
       }
+      ".config/aw-timeline"
       ".local/share/aw-timeline"
       {
         directory = ".local/state/aw-timeline";
+        mode = "0700";
+      }
+      {
+        directory = ".cache/aw-timeline";
+        mode = "0700";
+      }
+      {
+        # Amp thread exports agentsview indexes; refetching all is slow
+        directory = ".cache/amp-agentsview";
         mode = "0700";
       }
       {
@@ -110,14 +120,17 @@
       ".cache/geocode-glib"
       ".cache/clipboard-indicator@tudmotu.com"
       ".config/BeeperTexts"
+      ".config/onlyoffice"
+      ".local/share/onlyoffice"
 
       # dms
-      ".config/DankMaterialShell"
-      ".local/state/DankMaterialShell"
-      ".cache/DankMaterialShell"
+      ".config/dms"
+      ".local/state/dms"
+      ".cache/dms"
       ".config/dgop"
       ".cache/quickshell"
       ".config/cava"
+      ".cache/cliproxy-quota" # quota widget daily-activity history
 
       # wallpapers
       ".cache/swww"
@@ -152,6 +165,10 @@
       # audio
       ".config/rncbc.org" # qpwgraph window/patchbay state
       ".local/state/wireplumber"
+      # pipewire-control-center state and the drop-in configs it writes
+      ".config/pipewire-controller"
+      ".config/pipewire"
+      ".config/wireplumber"
       ".config/spotifyd"
       ".cache/spotifyd" # NOTE: oauth creds, not regenerable cache -- don't demote
       ".config/spotify-player"
@@ -164,9 +181,14 @@
       ".cache/radv_builtin_shaders"
       ".cache/mesa_shader_cache"
 
+      # monitoring: journal cursor and space audit trigger marker
+      ".local/state/netdata-notify"
+
       # dev
       ".cache/gibo" # github/gitignore clone for `git ignore`
       ".local/share/lazygit"
+      ".config/hrd"
+      ".config/forgemap"
       ".config/configstore"
       ".config/zed"
       ".local/share/zed"
@@ -207,13 +229,14 @@
       ".cache/nix"
       ".cache/nixpkgs-review"
       ".aws"
+      ".android" # adb host key; unpersisted, the phone must re-pair after every boot
       ".infisical"
       ".railway"
 
       # ai
       ".config/github-copilot"
-      ".cursor"
-      ".config/Cursor"
+      ".gemini"
+      ".config/Antigravity"
       ".claude"
       ".local/share/claude"
       {
@@ -246,7 +269,6 @@
       ".local/share/com.pais.handy"
       ".cache/handy"
       ".happy"
-      ".paseo"
       ".cache/huggingface"
       ".agents"
       ".codex"
@@ -255,6 +277,25 @@
       ".local/share/aider"
       {
         directory = ".pi";
+        mode = "0755";
+      }
+      # T3 Code state + downloaded tool binaries (tools/, bin/, worktrees/);
+      # rootfs is noexec, /persist/home isn't
+      {
+        directory = ".t3";
+        mode = "0755";
+      }
+      {
+        directory = ".config/t3code-v2";
+        mode = "0700";
+      }
+      {
+        directory = ".config/t3code-backend-recovery";
+        mode = "0700";
+      }
+      # ships executable open-url script used by t3code-url-handler.desktop
+      {
+        directory = ".local/share/com.t3tools.T3Code";
         mode = "0755";
       }
       # nono sandbox: profiles, audit trail, per-context agent state
@@ -271,6 +312,16 @@
       ".config/1Password"
       {
         directory = ".config/op";
+        mode = "0700";
+      }
+
+      # bitwarden: rbw device id and encrypted vault copy
+      {
+        directory = ".local/share/rbw";
+        mode = "0700";
+      }
+      {
+        directory = ".cache/rbw";
         mode = "0700";
       }
 
@@ -305,10 +356,27 @@
       ".config/quadlet-nix"
 
       # browsers
+      {
+        directory = ".config/ardia";
+        mode = "0700";
+      }
+      {
+        directory = ".local/share/ardia";
+        mode = "0700";
+      }
+      # Ardia keeps the Chromium profile and session in its GPUI data directory.
+      {
+        directory = ".local/share/ardia-gpui";
+        mode = "0700";
+      }
       ".local/share/webkitgtk-6.0"
       ".cache/epiphany"
       ".local/share/epiphany"
       ".config/net.imput.helium"
+      ".config/net.imput.helium-alipes"
+
+      # books
+      ".config/calibre"
 
       # torrents
       ".config/qBittorrent"
@@ -420,6 +488,10 @@
     ]
     ++ lib.optionals config.services.easyeffects.enable [
       ".config/easyeffects"
-    ];
+    ]
+    ++ lib.optional config.me.gitPushWatch.enable {
+      directory = ".local/state/git-push-watch";
+      mode = "0700";
+    };
   };
 }

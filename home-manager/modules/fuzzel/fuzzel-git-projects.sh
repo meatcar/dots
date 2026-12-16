@@ -13,7 +13,7 @@ trap 'rm -rf "$tmp"' EXIT
 fifo="$tmp/fifo"
 mkfifo "$fifo"
 
-cd /git
+cd "$GIT_ROOT"
 {
   zoxide query --list
   fd --glob .git --hidden --type directory --max-depth 10 --exec 'dirname'

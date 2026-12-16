@@ -1,31 +1,82 @@
 import base64
+import dataclasses
 import hashlib
 import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import urllib.error
 import urllib.request
+
+
+RED = "31"
+GREEN = "32"
+YELLOW = "33"
+DIM = "2"
+BOLD_BLUE = "1;34"
+
+BUILDS = (
+    ".#nixosConfigurations.watson.config.system.build.toplevel",
+    ".#homeConfigurations.deck.activationPackage",
+)
+EVALUATIONS = (
+    ".#nixosConfigurations.iso.config.system.build.toplevel.drvPath",
+    ".#darwinConfigurations.imogen.system.drvPath",
+)
+HOSTS = "watson, deck, iso, imogen"
+
+
+@dataclasses.dataclass
+class Result:
+    summary: str
+    changed: bool = True
+    details: list = dataclasses.field(default_factory=list)
+    warning: bool = False
+    notes: list = dataclasses.field(default_factory=list)
+
+
+def bumped(old, new):
+    if old == new:
+        return Result("up to date", changed=False)
+    return Result(f"{old} → {new}")
 
 
 class DependencyError(RuntimeError):
     pass
 
 
+def paint(text, color, stream):
+    if (
+        stream.isatty()
+        and "NO_COLOR" not in os.environ
+        and os.environ.get("TERM") != "dumb"
+    ):
+        return f"\033[{color}m{text}\033[0m"
+    return text
+
+
 class Context:
-    def __init__(self, root):
+    def __init__(self, root, verbosity=0):
         self.root = pathlib.Path(root)
+        self.verbosity = verbosity
+        self.accept_rollbacks = False
+        self._github_token = None
 
     def run(self, *command, capture_output=False, check=True):
+        if self.verbosity:
+            print(paint("$ " + " ".join(command), DIM, sys.stderr), file=sys.stderr)
+        stream = self.verbosity >= 2 and not capture_output
         try:
             result = subprocess.run(
                 command,
                 cwd=self.root,
                 text=True,
-                stdout=subprocess.PIPE if capture_output else None,
-                stderr=subprocess.PIPE if capture_output else None,
+                stdout=None if stream else subprocess.PIPE,
+                stderr=None if stream else subprocess.PIPE,
                 check=False,
             )
         except FileNotFoundError as error:
@@ -43,13 +94,27 @@ class Context:
     def output(self, *command):
         return self.run(*command, capture_output=True).stdout.strip()
 
+    def github_token(self):
+        if self._github_token is None:
+            self._github_token = os.environ.get("GITHUB_TOKEN", "")
+            if not self._github_token and shutil.which("gh"):
+                result = self.run(
+                    "gh", "auth", "token", capture_output=True, check=False
+                )
+                self._github_token = (
+                    result.stdout.strip() if not result.returncode else ""
+                )
+        return self._github_token
+
     def github(self, path):
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "dots-deps",
+        }
+        if token := self.github_token():
+            headers["Authorization"] = f"Bearer {token}"
         request = urllib.request.Request(
-            f"https://api.github.com{path}",
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "dots-deps",
-            },
+            f"https://api.github.com{path}", headers=headers
         )
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
@@ -58,6 +123,14 @@ class Context:
             raise DependencyError(
                 f"GitHub request failed for {path}: {error}"
             ) from error
+
+    def fetch_text(self, url):
+        request = urllib.request.Request(url, headers={"User-Agent": "dots-deps"})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read().decode()
+        except Exception as error:
+            raise DependencyError(f"request failed for {url}: {error}") from error
 
     def latest_release(self, repo, include_prereleases=False):
         releases = self.github(f"/repos/{repo}/releases?per_page=30")
@@ -79,18 +152,26 @@ class Context:
             raise DependencyError(f"request failed for {url}: {error}") from error
 
     def verify(self):
-        self.run(
-            "nix",
-            "build",
-            ".#nixosConfigurations.watson.config.system.build.toplevel",
-            "--no-link",
-            "--no-write-lock-file",
-            "--no-eval-cache",
-        )
+        options = ("--no-write-lock-file", "--no-eval-cache")
+        self.run("nix", "build", *BUILDS, "--no-link", *options)
+        for attribute in EVALUATIONS:
+            self.run("nix", "eval", "--raw", attribute, *options, capture_output=True)
 
 
 def read_json(path):
     return json.loads(pathlib.Path(path).read_text())
+
+
+def lock_pins(path):
+    nodes = read_json(path)["nodes"]
+    pins = {}
+    for name, key in nodes["root"]["inputs"].items():
+        if isinstance(key, str):
+            locked = nodes[key].get("locked", {})
+            pins[name] = (
+                locked["rev"][:7] if "rev" in locked else locked["narHash"][7:15]
+            )
+    return pins
 
 
 def match_one(path, pattern):

@@ -7,38 +7,20 @@ workspace "code"
 prefer-no-csd
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 hotkey-overlay { skip-at-startup; }
-cursor {
-    xcursor-theme "Posy_Cursor"
-    xcursor-size 16
-}
+// dms owns cursor, keyboard, touchpad, mouse, gaps, radius, colors: see dms/*.kdl
 input {
-    keyboard {
-        repeat-delay 600
-        repeat-rate 25
-        track-layout "global"
-    }
-    touchpad {
-        tap
-        dwtp
-        drag-lock
-        natural-scroll
-        scroll-factor 0.8
-    }
+    trackball { accel-profile "flat"; }
     trackpoint { accel-profile "flat"; }
     focus-follows-mouse max-scroll-amount="10%"
 }
 layout {
-    gaps 16
     struts {
         left 0
         right 0
         top 0
         bottom 0
     }
-    focus-ring {
-        width 4
-        // active-gradient angle=45 from="#ca9ee6" relative-to="workspace-view" to="#c6d0f5"
-    }
+    // dms can set border width but not turn it off
     border { off; }
     tab-indicator {
         gap 5.000000
@@ -104,16 +86,16 @@ binds {
     XF86MonBrightnessUp hotkey-overlay-title=null { spawn "dms" "ipc" "brightness" "increment" "5" ""; }
     XF86Tools hotkey-overlay-title=null { spawn "dms" "ipc" "settings" "open"; }
 
-    Mod+Ctrl+Q hotkey-overlay-title="Lock screen" { spawn-sh "niri msg action power-off-monitors && sleep 0.5 && loginctl lock-session"; }
+    Mod+Ctrl+Q hotkey-overlay-title="Lock screen" { spawn "loginctl" "lock-session"; }
     Mod+Shift+Q hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "powermenu" "toggle"; }
 
     Mod+Q hotkey-overlay-title="Close window" { close-window; }
     Mod+W hotkey-overlay-title=null { close-window; }
-    Mod+Ctrl+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
-    Mod+Shift+Z hotkey-overlay-title="Windowed fullscreen" { toggle-windowed-fullscreen; }
+    Mod+Z hotkey-overlay-title="Windowed fullscreen" { toggle-windowed-fullscreen; }
+    Mod+Shift+Z hotkey-overlay-title="Fullscreen" { fullscreen-window; }
     Mod+X hotkey-overlay-title="Expand column" { expand-column-to-available-width; }
     Mod+Shift+X hotkey-overlay-title="Maximize" { maximize-window-to-edges; }
-    Mod+M hotkey-overlay-title="Float window" { toggle-window-floating; }
+    Mod+Shift+F hotkey-overlay-title="Float window" { toggle-window-floating; }
     Mod+F hotkey-overlay-title="Focus floating/tiling" { switch-focus-between-floating-and-tiling; }
 
     Mod+B hotkey-overlay-title="Center column" { center-column; }
@@ -173,9 +155,8 @@ binds {
     Mod+N hotkey-overlay-title="Notifications" { spawn "dms" "ipc" "notifications" "toggle"; }
     Mod+Shift+N repeat=false hotkey-overlay-title="Dismiss notifications" { spawn "dms" "ipc" "notifications" "dismissAllPopups"; }
     Mod+O hotkey-overlay-title="Open project" { spawn "fuzzel-git-projects" "zeditor" "-n" "."; }
-    Mod+Period hotkey-overlay-title="Open file" { spawn "dms" "ipc" "call" "spotlight" "openQuery" ":e"; }
+    Mod+Period hotkey-overlay-title="Open file" { spawn "dms" "ipc" "call" "emojiPicker" "toggle"; }
     Mod+V hotkey-overlay-title="Clipboard" { spawn "dms" "ipc" "clipboard" "open"; }
-    Mod+Insert repeat=false hotkey-overlay-title="Push-to-talk" { spawn "ptt" "KEY_INSERT" "KEY_LEFTMETA" "--" "handy" "--toggle-post-process"; }
     Mod+Shift+Insert repeat=false hotkey-overlay-title="Transcription history: copy" { spawn "handy-history" "copy"; }
     Mod+Ctrl+Insert repeat=false hotkey-overlay-title="Transcription history: type" { spawn "handy-history" "type"; }
 }
@@ -191,9 +172,8 @@ recent-windows {
 }
 window-rule {
     open-focused true
-    geometry-corner-radius 8
-    clip-to-geometry true
 }
+// The niri-workspaces service keeps floats on the active workspace per output.
 window-rule {
     match is-floating=true
     shadow { on; }
@@ -201,6 +181,23 @@ window-rule {
 window-rule {
     match app-id="code"
     open-on-workspace "code"
+}
+window-rule {
+    match app-id="^helium$"
+    open-on-workspace "me"
+}
+window-rule {
+    match app-id="^helium-alipes$"
+    exclude title="^Meet - "
+    open-on-workspace "work"
+}
+window-rule {
+    match app-id="^amp-desktop-personal$"
+    open-on-workspace "me"
+}
+window-rule {
+    match app-id="^amp-desktop-work$"
+    open-on-workspace "work"
 }
 window-rule {
     match is-window-cast-target=true
@@ -220,21 +217,18 @@ window-rule {
     }
 }
 window-rule {
-    // Firefox / Zen PiP
-    match title="^Picture-in-Picture$"
-    // Vivaldi
-    match title="^Picture in Picture$"
+    // Firefox / Zen / Vivaldi / Chrome
+    match title="^[Pp]icture.in.[Pp]icture$"
     open-floating true
     default-floating-position relative-to="bottom" x=0 y=0
 }
 
 // Meet
 window-rule {
-    match title=r#"^Meet - \w+-\w+-\w+$"# // not ending in browser name
-    default-column-width { proportion 0.250000; }
-    default-window-height { proportion 0.250000; }
+    match title="^Meet - "
+    exclude title=" - Helium$"
     open-floating true
-    default-floating-position relative-to="top-left" x=0 y=0
+    default-floating-position relative-to="top" x=0 y=0
 }
 
 // Notifications
@@ -264,28 +258,14 @@ window-rule {
     match title="float"
     match app-id="it.mijorus.smile"
     match app-id="re.sonny.Junction"
-    match app-id="org.quickshell" title="Settings" // dms
     open-floating true
-}
-
-// Handy recording overlay
-// FIXME: drop with HANDY_NO_GTK_LAYER_SHELL once handy > 0.9.5 ships
-// see https://github.com/cjpais/Handy/pull/1700
-window-rule {
-    match app-id="handy" title="^Recording$"
-    open-floating true
-    open-focused false
-    default-floating-position relative-to="bottom" x=0 y=40
-    border { off; }
-    focus-ring { off; }
 }
 
 // Private Floater
 window-rule {
     match app-id="opensnitch_ui"
-    match app-id="org.kde.polkit-kde-authentication-agent-1"
-    match app-id="org.gnome.polkit-gnome-authentication-agent-1"
     match app-id="ringboard-egui"
+    match app-id="^chrome-nngceckbapebfimnlniiiahkandclblb-"
     open-floating true
     block-out-from "screen-capture"
 }

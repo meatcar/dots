@@ -34,7 +34,7 @@ let
 in
 {
   programs.man.enable = true;
-  programs.man.generateCaches = true;
+  programs.man.generateCaches = lib.mkDefault true;
   home.file.".manpath".text =
     let
       inherit (config.home) homeDirectory;

@@ -5,6 +5,8 @@
   ...
 }:
 {
+  imports = [ ./nix-cache ];
+
   # Rewrite SSH GitHub URLs to HTTPS for the Nix daemon only,
   # so it doesn't stall on SSH auth when keys are in 1Password.
   systemd.services.nix-daemon.environment.GIT_CONFIG_GLOBAL = toString (
@@ -17,7 +19,6 @@
   nixpkgs = {
     config = {
       allowUnfree = true;
-      pulseaudio = true;
     };
   };
 
@@ -39,12 +40,8 @@
       dates = [ "daily" ];
     };
     package = lib.mkDefault pkgs.nixVersions.stable;
-    extraOptions = ''
-      keep-outputs = true
-      keep-derivations = true
-      ${lib.optionalString (
-        config.nix.package == pkgs.nixVersions.stable
-      ) "experimental-features = nix-command flakes"}
-    '';
+    extraOptions = lib.optionalString (
+      config.nix.package == pkgs.nixVersions.stable
+    ) "experimental-features = nix-command flakes";
   };
 }

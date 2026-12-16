@@ -1,7 +1,12 @@
 return {
   { -- respect Freedesktop Dark-mode standard
-    'darkman.nvim',
+    '4e554c4c/darkman.nvim',
     event = 'VimEnter',
+    -- NOTE: needs the Go binary from the Nix build, a git clone does not work
+    enabled = function()
+      return vim.fn.has 'mac' ~= 1 -- darkman is a Linux-only DBus daemon
+        and vim.fn.isdirectory(vim.fn.stdpath 'data' .. '/site/pack/hm/opt/darkman.nvim') == 1
+    end,
     opts = {}
   },
   { 'nvim-tree/nvim-web-devicons' },
@@ -41,22 +46,6 @@ return {
         blacklist = { 'c', 'cpp' },
       }
     end
-  },
-
-  { -- better vim.ui
-    'stevearc/dressing.nvim',
-    init = function()
-      ---@diagnostic disable-next-line: duplicate-set-field
-      vim.ui.select = function(...)
-        require('lazy').load { plugins = { 'dressing.nvim' } }
-        return vim.ui.select(...)
-      end
-      ---@diagnostic disable-next-line: duplicate-set-field
-      vim.ui.input = function(...)
-        require('lazy').load { plugins = { 'dressing.nvim' } }
-        return vim.ui.input(...)
-      end
-    end,
   },
 
   { -- smooth scrolling

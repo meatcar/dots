@@ -3,7 +3,7 @@ import pathlib
 import sys
 
 from depslib.cli import main
-from depslib.core import Context, DependencyError
+from depslib.core import RED, Context, DependencyError, paint
 
 
 if __name__ == "__main__":
@@ -11,5 +11,5 @@ if __name__ == "__main__":
         root = pathlib.Path(__file__).resolve().parent.parent
         raise SystemExit(main(sys.argv[1:], Context(root)))
     except DependencyError as error:
-        print(f"deps: {error}", file=sys.stderr)
+        print(paint(f"deps: {error}", RED, sys.stderr), file=sys.stderr)
         raise SystemExit(1) from error

@@ -28,9 +28,9 @@ let
       ${pkgs.alsa-lib}/share/alsa/alsa.conf > $out/alsa.conf
   '';
 
-  python = pkgs.python3.withPackages (p: [ p.evdev ]);
-  ptt = pkgs.writeShellScriptBin "ptt" ''
-    exec ${python}/bin/python3 ${./ptt.py} "$@"
+  keep-dmabuf = pkgs.runCommandCC "handy-keep-dmabuf" { } ''
+    mkdir -p $out/lib
+    $CC -shared -fPIC -O2 -Wall ${./keep-dmabuf.c} -o $out/lib/libhandy-keep-dmabuf.so -ldl
   '';
 
   handy-history = pkgs.writeShellApplication {
@@ -55,17 +55,13 @@ in
     ExecStart = pkgs.lib.mkForce "${config.services.handy.package}/bin/handy --start-hidden";
     Environment = [
       "ALSA_CONFIG_PATH=${handyAlsaConf}/alsa.conf"
-      # FIXME: drop this and the niri "Recording" window-rule once handy > 0.9.5 ships
-      # Tauri 2.11.5 sizes layer surfaces with gtk_window_resize, which they ignore, so
-      # the overlay maps but never attaches a buffer. Fall back to a plain window.
-      # see https://github.com/cjpais/Handy/pull/1700
-      "HANDY_NO_GTK_LAYER_SHELL=1"
+      # FIXME: drop the shim and set WEBKIT_DISABLE_DMABUF_RENDERER=0 once a Handy release includes cjpais/Handy#2249.
+      "LD_PRELOAD=${keep-dmabuf}/lib/libhandy-keep-dmabuf.so"
     ];
   };
 
   home.packages = [
     config.services.handy.package
-    ptt
     handy-history
     pkgs.dotool # uinput-based typing (wtype's virtual keyboard sends garbled keycodes on niri)
     pkgs.wtype # Wayland text input (fallback)

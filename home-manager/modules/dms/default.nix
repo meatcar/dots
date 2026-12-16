@@ -7,13 +7,11 @@
 {
   pkgs,
   inputs,
-  nixpkgs-unstable,
   ...
 }:
 {
   imports = [
     ./lifecycle.nix
-    ./output-profiles.nix
     ./idle.nix
     ./tray.nix
     ./darkman-bridge.nix
@@ -21,10 +19,11 @@
 
   programs.dank-material-shell = {
     enable = true;
-    package = import ./dms-shell.nix { inherit pkgs inputs; };
+    package = import ./dms-shell.nix {
+      inherit pkgs inputs;
+      inherit (pkgs) quickshell;
+    };
     systemd.enable = true;
-    # TODO: stable caught up (quickshell 0.3.0); try retiring this pin
-    quickshell.package = nixpkgs-unstable.quickshell;
   };
 
   home.packages = [

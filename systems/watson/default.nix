@@ -2,7 +2,6 @@
   config,
   pkgs,
   lib,
-  nixpkgs-unstable,
   ...
 }:
 {
@@ -12,10 +11,12 @@
     ../../modules/hardware/thinkpad_trackpoint_keyboard_ii.nix
     ../../modules/hardware/egpu.nix
     ../common.nix
+    ../../modules/cachyos-kernel
     ../../modules/impermanence
     ../../modules/secureboot
-    # ../../modules/ddcci
+    ../../modules/ddc
     ../../modules/fc660c-hasu
+    ../../modules/insta360-link2
     ../../modules/backup
     ../../modules/laptop
     ../../modules/nix-ld
@@ -31,15 +32,20 @@
     ../../modules/quadlet
     # ../../modules/fingerprint
     ../../modules/1password
+    ../../modules/bitwarden
     ../../modules/printing
     # ../../modules/opensnitch
     ../../modules/steam
     ../../modules/vm
     ../../modules/agenix
+    ../../modules/nixbuild
     ../../modules/wireguard
+    ../../modules/netbird
     ../../modules/keyring.nix
     ../../modules/netdata
     ../../modules/ollama
+    ../../modules/languagetool
+    ../../modules/nogon
     ./t14s-micmuteled.nix
   ];
   system.stateVersion = "26.05";
@@ -47,7 +53,6 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot";
   boot.tmp.cleanOnBoot = true;
-  boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto;
   # boot.kernelPackages = pkgs.linuxPackages_xanmod_latest;
   # boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.kernelParams = [
@@ -67,41 +72,18 @@
     pkgs.rocmPackages.clr.icd
     pkgs.rocmPackages.rocm-smi
   ];
-  boot.initrd.systemd = {
-    # for hibernation, tpm2 luks unlock
-    enable = true;
-
-    storePaths = [
-      "${config.boot.initrd.systemd.package}/lib/systemd/systemd-tpm2-setup"
-      "${config.boot.initrd.systemd.package}/lib/systemd/system-generators/systemd-tpm2-generator"
-    ];
-  };
+  # for tpm2 luks unlock
+  boot.initrd.systemd.storePaths = [
+    "${config.boot.initrd.systemd.package}/lib/systemd/systemd-tpm2-setup"
+    "${config.boot.initrd.systemd.package}/lib/systemd/system-generators/systemd-tpm2-generator"
+  ];
   security.tpm2.enable = true;
   security.tpm2.pkcs11.enable = true;
   systemd.enableEmergencyMode = false;
 
   # if you're not going to work reliably, don't work at all.
   # boot.plymouth.enable = true;
-
-  systemd.services.t14-hibernate-pre = {
-    description = "T14s Gen4 Hibernate Tweak (pre)";
-    before = [ "hibernate.target" ];
-    wantedBy = [ "hibernate.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = [ "/run/current-system/sw/sbin/rmmod ath11k_pci" ];
-    };
-  };
-
-  systemd.services.t14-hibernate-post = {
-    description = "T14s Gen4 Hibernate Tweak (post)";
-    after = [ "hibernate.target" ];
-    wantedBy = [ "hibernate.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = [ "/run/current-system/sw/sbin/modprobe ath11k_pci" ];
-    };
-  };
+  services.bootvine.enable = true; # live systemd job tree on the boot console
 
   services.t14-micmuteled.enable = true;
 
@@ -140,9 +122,6 @@
     iw
     tcpdump
     wireshark-cli
-
-    # NOTE: Include completions without replacing the service's CLI wrapper.
-    (lib.lowPrio config.services.netbird.package)
 
     # nixpkgs wrapper omits glib-networking → TLS unavailable, Chromecast crashes.
     (gnome-network-displays.overrideAttrs (old: {
@@ -208,30 +187,19 @@
   # });
   services.accounts-daemon.enable = true; # for dms
 
-  services.tailscale = {
-    enable = true;
-    # FIX: for https://github.com/NixOS/nixpkgs/issues/438765
-    package = nixpkgs-unstable.tailscale;
-  };
-
-  services.netbird = {
-    enable = true;
-    clients.default = {
-      port = 51821;
-      openInternalFirewall = false;
-      # NOTE: Leave DNS and subnet/exit routing to Tailscale and wg0.
-      config = {
-        DisableDNS = true;
-        DisableClientRoutes = true;
-        DisableServerRoutes = true;
-      };
-    };
-  };
+  services.tailscale.enable = true;
 
   services.openssh = {
     enable = true;
     openFirewall = false;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
   };
+
+  # NOTE: The mux owns the session socket; GCR keeps its service-local socket.
+  systemd.user.sockets.gcr-ssh-agent.socketConfig.ExecStartPost = "";
 
   services.usbmuxd.enable = true; # for ios debugging with ios-webkit-debug-proxy
 
@@ -260,8 +228,6 @@
   services.syncthing.enable = false; # prefer HM module
   services.flatpak.enable = true;
 
-  services.languagetool.enable = true;
-
   programs.kdeconnect.enable = true;
 
   programs.localsend.enable = true;
@@ -283,6 +249,8 @@
   xdg.portal.extraPortals = lib.mkIf (config.home-manager.users.meatcar.me.fileManager == "dolphin") [
     pkgs.kdePackages.xdg-desktop-portal-kde
   ];
+  # NOTE: xdg-utils reads XDG_CURRENT_DESKTOP=niri:GNOME as generic and waits for the handler (Junction) to exit.
+  xdg.portal.xdgOpenUsePortal = true;
   # programs.hyprland.enable = true;
   # we manage this in HM
   systemd.user.services.niri-flake-polkit.enable = false;
@@ -297,6 +265,9 @@
   # users.*.shell alone doesn't list fish in /etc/shells; anything validating
   # against it (chsh, niri-session's login-shell re-exec) treats fish as invalid
   environment.shells = [ pkgs.fish ];
+  systemd.tmpfiles.rules = [
+    "d /run/netdata-user-units 0750 meatcar netdata -"
+  ];
   users.mutableUsers = false;
   users.users.meatcar = {
     isNormalUser = true;
