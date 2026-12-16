@@ -279,6 +279,25 @@
         directory = ".pi";
         mode = "0755";
       }
+      # T3 Code state + downloaded tool binaries (tools/, bin/, worktrees/);
+      # rootfs is noexec, /persist/home isn't
+      {
+        directory = ".t3";
+        mode = "0755";
+      }
+      {
+        directory = ".config/t3code-v2";
+        mode = "0700";
+      }
+      {
+        directory = ".config/t3code-backend-recovery";
+        mode = "0700";
+      }
+      # ships executable open-url script used by t3code-url-handler.desktop
+      {
+        directory = ".local/share/com.t3tools.T3Code";
+        mode = "0755";
+      }
       # nono sandbox: profiles, audit trail, per-context agent state
       ".config/nono"
       ".nono"
