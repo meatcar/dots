@@ -34,7 +34,4 @@
           };
         };
       };
-
-  home.file.".agents/skills/vcs-repos".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.me.PRJ_ROOT}/.agents/skills/vcs-repos";
 }
