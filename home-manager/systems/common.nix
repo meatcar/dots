@@ -44,6 +44,7 @@ in
     ../modules/podman
     ../modules/npm
     ../modules/bun
+    ../modules/t3
     # ../modules/junction
     ../modules/audio-record
   ];

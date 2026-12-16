@@ -1,13 +1,17 @@
 { inputs, lib, ... }:
 let
   # Each package owns its default.nix and, optionally, a sibling tests.nix.
-  packageFiles = lib.concatMapAttrs (
-    name: type:
-    let
-      file = ../pkgs + "/${name}/default.nix";
-    in
-    lib.optionalAttrs (type == "directory" && builtins.pathExists file) { ${name} = file; }
-  ) (builtins.readDir ../pkgs);
+  packageFiles =
+    lib.concatMapAttrs (
+      name: type:
+      let
+        file = ../pkgs + "/${name}/default.nix";
+      in
+      lib.optionalAttrs (type == "directory" && builtins.pathExists file) { ${name} = file; }
+    ) (builtins.readDir ../pkgs)
+    // {
+      t3-sync-amp-acp = ../home-manager/modules/t3/package.nix;
+    };
 
   overlay = final: _prev: lib.mapAttrs (_: file: final.callPackage file { }) packageFiles;
 
