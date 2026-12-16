@@ -28,7 +28,8 @@ Nix Conventions:
 Structure:
 
 - Hosts: `flake-modules/nixos.nix` (watson, iso), `flake-modules/darwin.nix` (imogen), `flake-modules/home.nix` (deck). Same mkSystem/mkHost shape; shared plumbing (nixpkgsConfig, unstableFor) comes from `flake-modules/pkgs.nix` via `_module.args`.
-- Local packages: `pkgs/<name>/default.nix` joins `overlays.default` and the supported systems’ `packages` automatically. An optional sibling `tests.nix` adds a check under the package name.
+- Local packages: `flake-modules/pkgs.nix` creates a flake-parts module per `pkgs/<name>/`. Keep the `callPackage` expression in `default.nix` and an optional check in `checks.nix`. Both use the directory name.
+- Feature checks: `flake-modules/checks.nix` imports each `flake-module.nix` under `home-manager/modules/`, `modules/`, and `scripts/tests/`. Define `perSystem.checks` and platform guards beside the feature.
 - `home-manager/systems/common.nix` is the cross-platform CLI stack, imported per-user on every host. HM modules are platform-aware and self-contained: they import their own deps (bat -> theme) and guard Linux-only parts internally (podman, audio-record, ssh, direnv). To bring a tool to another platform, fix its module — never guard at the import site.
 - `me.*` options (`home-manager/modules/me.nix`) carry cross-cutting intent: `me.identity.{name,email,username}` (mapped into git/jj there — never hardcode identity in modules), `me.signing.enable` (hosts opt in), `me.PRJ_ROOT` (live checkout path; nh and mkOutOfStoreSymlink targets use it).
 - Multi-user hosts: per-host baseline via `home-manager.sharedModules` (e.g. `home-manager/systems/imogen.nix`), per-user files in `home-manager/users/` built on `mkUser.nix` (sets me.identity + light git/jj).
