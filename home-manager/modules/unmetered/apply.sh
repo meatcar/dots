@@ -7,17 +7,10 @@ set -euo pipefail
 markers=$XDG_RUNTIME_DIR/unmetered.suspended
 mkdir -p "$markers"
 
-netclass() {
-  case $(metered) in
-  1 | 3) echo metered ;;
-  2 | 4) echo unmetered ;;
-  *) echo unknown ;;
-  esac
-}
-
 suspend() {
-  local units=() stopped=() unit
-  mapfile -t units < <(systemctl --user show -p ConsistsOf --value unmetered.target | tr ' ' '\n' | awk 'NF')
+  local units=() stopped=() unit members
+  members=$(systemctl --user show -p ConsistsOf --value unmetered.target)
+  read -r -a units <<<"$members"
   for unit in "${units[@]}"; do
     if systemctl --user --quiet is-active "$unit"; then
       touch "$markers/$unit"
@@ -36,31 +29,21 @@ restore() {
   for marker in "$markers"/*; do
     [ -e "$marker" ] || continue
     unit=${marker##*/}
-    systemctl --user start "$unit" || true
+    if systemctl --user start "$unit"; then
+      resumed+=("$unit")
+    fi
     rm -f "$marker"
-    resumed+=("$unit")
   done
   if [ "${#resumed[@]}" -gt 0 ]; then
     notify-send 'Unmetered connection' "resumed ${resumed[*]}" || true
   fi
 }
 
-apply() {
-  case $1 in
-  metered) suspend ;;
-  unmetered) restore ;;
-  esac
-}
-
-# act on transitions only, so manual opt-ins survive dbus noise; each wake
-# re-reads the real state, so missed or duplicate signals stay harmless
-state=$(netclass)
-apply "$state"
-while read -r _; do
-  now=$(netclass)
-  if [ "$now" != "$state" ] && [ "$now" != unknown ]; then
-    state=$now
-    apply "$now"
-  fi
-done < <(stdbuf -oL gdbus monitor --system --dest org.freedesktop.NetworkManager \
-  --object-path /org/freedesktop/NetworkManager)
+case $1 in
+metered) suspend ;;
+unmetered) restore ;;
+*)
+  echo "Expected metered or unmetered, got $1" >&2
+  exit 1
+  ;;
+esac

@@ -6,16 +6,14 @@
 }:
 let
   cfg = config.me.unmetered;
-  watch = pkgs.writeShellApplication {
-    name = "unmetered-watch";
+  apply = pkgs.writeShellApplication {
+    name = "unmetered-apply";
     runtimeInputs = with pkgs; [
-      systemd # busctl, systemctl
-      glib # gdbus
-      gawk
+      systemd
       libnotify
       coreutils
     ];
-    text = builtins.readFile ./metered.sh + builtins.readFile ./watch.sh;
+    text = builtins.readFile ./apply.sh;
   };
 in
 {
@@ -41,7 +39,7 @@ in
             PartOf = [ "graphical-session.target" ];
           };
           Service = {
-            ExecStart = "${watch}/bin/unmetered-watch";
+            ExecStart = "${lib.getExe pkgs.unmetered-watch} ${lib.getExe apply}";
             Restart = "always";
             RestartSec = 5;
           };
