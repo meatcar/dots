@@ -15,6 +15,13 @@ _: {
           ${pkgs.nodejs}/bin/node ${../scripts/tests/brotli-invalid-input.cjs}
           touch $out
         '';
+      }
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        watson-hooks = pkgs.runCommand "watson-hooks" { } ''
+          sh ${../scripts/tests/watson-hooks.sh} \
+            ${../modules/impermanence/check-live-mounts.sh}
+          touch "$out"
+        '';
       };
     };
 }

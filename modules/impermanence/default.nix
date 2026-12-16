@@ -7,6 +7,16 @@
 let
   luksName = "crypted";
   rootSubvolume = "rootfs";
+  check-live-mounts = pkgs.writeShellApplication {
+    name = "impermanence-check-live-mounts";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.findutils
+      pkgs.gawk
+      pkgs.util-linux
+    ];
+    text = builtins.readFile ./check-live-mounts.sh;
+  };
 in
 {
   imports = [
@@ -73,6 +83,12 @@ in
 
   # for home-manager impermanence
   programs.fuse.userAllowOther = true;
+
+  # Refuse to bind-mount a newly persisted path over live open FDs or uncopied
+  # rootfs data during a live switch (bypassable with NIXOS_NO_CHECK=1).
+  system.preSwitchChecks.impermanenceLiveMounts = ''
+    ${lib.getExe check-live-mounts} "$1" "$2"
+  '';
 
   environment.systemPackages = [
     (pkgs.writeShellScriptBin "fs-diff" ''
