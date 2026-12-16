@@ -1,9 +1,11 @@
 _: {
   # NixOS enables systemd-oomd but leaves slices at ManagedOOM*=auto, so it
-  # never acts. Opting slices in arms it.
+  # never acts. Opt user slices in, but leave the root slice off: hibernation
+  # preallocation racks up ~60s of root memory PSI even when user slices are
+  # idle, risking false kills right after resume.
   systemd.oomd = {
     enable = true;
-    enableRootSlice = true;
+    enableRootSlice = false;
     enableUserSlices = true;
   };
 
