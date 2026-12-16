@@ -27,7 +27,11 @@ in
         }"
       ];
       Restart = "always";
+      # The display can be powered off for days. Retry briefly on a transient
+      # failure, then slow down while its .local name remains unavailable.
       RestartSec = 5;
+      RestartSteps = 5;
+      RestartMaxDelaySec = "5min";
       TimeoutStopSec = 15;
     };
     Install.WantedBy = [ "default.target" ];
