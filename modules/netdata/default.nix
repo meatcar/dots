@@ -101,6 +101,16 @@ in
       # scripts.d logs a watch error every minute if its config dir is absent
       "scripts.d" = pkgs.emptyDirectory;
       "go.d/sd/net_listeners.conf" = ./net-listeners.conf;
+      "go.d/filecheck.conf" = (pkgs.formats.yaml { }).generate "filecheck.conf" {
+        jobs = [
+          {
+            name = "user_units";
+            update_every = 10;
+            files.include = map (name: "/run/netdata-user-units/${name}") (import ./user-units.nix);
+          }
+        ];
+      };
+      "health.d/user-units.conf" = ./health.d/user-units.conf;
       "health.d/sensors.conf" = ./health.d/sensors.conf;
       "health.d/severe.conf" = ./health.d/severe.conf;
       "health.d/smart.conf" = ./health.d/smart.conf;

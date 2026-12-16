@@ -265,6 +265,9 @@
   # users.*.shell alone doesn't list fish in /etc/shells; anything validating
   # against it (chsh, niri-session's login-shell re-exec) treats fish as invalid
   environment.shells = [ pkgs.fish ];
+  systemd.tmpfiles.rules = [
+    "d /run/netdata-user-units 0750 meatcar netdata -"
+  ];
   users.mutableUsers = false;
   users.users.meatcar = {
     isNormalUser = true;
