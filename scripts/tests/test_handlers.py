@@ -281,6 +281,55 @@ class HandlerCheckTest(unittest.TestCase):
             [f"{attribute}.src"] * 2 + [f"{attribute}.goModules"] * 2 + ["verify"],
         )
 
+    def test_amp_acp_tracks_main_and_updates_source_before_npm_dependencies(self):
+        source = self.write(
+            "pkgs/amp-acp/default.nix",
+            '  version = "0.13.0-unstable-2026-12-01";\n'
+            '    rev = "1111111111111111111111111111111111111111";\n'
+            '    hash = "sha256-old-source";\n'
+            '  npmDepsHash = "sha256-old-dependencies";\n',
+        )
+        calls = []
+        attribute = ".#legacyPackages.x86_64-linux.amp-acp"
+
+        def github(path):
+            self.assertEqual(path, "/repos/tao12345666333/amp-acp/commits/main")
+            return {
+                "sha": "2222222222222222222222222222222222222222",
+                "commit": {"committer": {"date": "2026-12-02T12:24:45Z"}},
+            }
+
+        def run(*command, **kwargs):
+            calls.append(command[2])
+            text = source.read_text()
+            self.assertIn('version = "0.13.0-unstable-2026-12-02";', text)
+            self.assertIn('rev = "2222222222222222222222222222222222222222";', text)
+            if command[2] == f"{attribute}.src":
+                self.assertIn('npmDepsHash = "sha256-old-dependencies";', text)
+                hash_value = "sha256-new-source"
+            else:
+                self.assertEqual(command[2], f"{attribute}.npmDeps")
+                self.assertIn('hash = "sha256-new-source";', text)
+                hash_value = "sha256-new-dependencies"
+            if kwargs.get("check") is False:
+                return subprocess.CompletedProcess(
+                    command, 1, "", f"got: {hash_value}\n"
+                )
+            self.assertIn(f'"{hash_value}"', text)
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        context = types.SimpleNamespace(
+            root=self.root,
+            github=github,
+            run=run,
+            verify=lambda: calls.append("verify"),
+        )
+        cli.main(["update", "amp-acp"], context)
+        self.assertEqual(
+            calls,
+            [f"{attribute}.src"] * 2 + [f"{attribute}.npmDeps"] * 2 + ["verify"],
+        )
+
     def test_insta360_linux_tracks_main_with_package_json_version(self):
         source = self.write(
             "pkgs/insta360-linux/default.nix",
