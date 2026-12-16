@@ -3,33 +3,45 @@
   rustPlatform,
   fetchFromGitHub,
   makeWrapper,
+  pkg-config,
   git,
   gh,
   glab,
+  aws-lc,
   sqlite,
   versionCheckHook,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "forgemap";
-  version = "0.18.1";
+  version = "0.23.2";
 
   src = fetchFromGitHub {
     owner = "TitusKirch";
     repo = "forgemap";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-ZvxfYoEap+ehVSriqi76EWOStlItCACbrFyyaXT7R0M=";
+    hash = "sha256-UFnQpMqcoRuUtJ6IlrO6JLLP6tepJZl7gH+CpmUlpyA=";
   };
 
-  cargoHash = "sha256-33svQXgOgInQK6YReeyY32Jhx2z41P842HAG6iKq52U=";
+  cargoHash = "sha256-mTpPEfcP842CVEq/MPqwRgIckSIjUHtM7OHtgWiYab4=";
 
-  nativeBuildInputs = [ makeWrapper ];
-  buildInputs = [ sqlite ];
+  nativeBuildInputs = [
+    makeWrapper
+    pkg-config
+  ];
+  buildInputs = [
+    aws-lc
+    sqlite
+  ];
   nativeCheckInputs = [ git ];
+  preCheck = ''
+    export HOME=$(mktemp -d)
+  '';
   checkFlags = [
     # NOTE: These tests reject the world-writable sandbox root.
     "--skip=self_update_tests"
-    # NOTE: This Python harness expects git and bash in /usr/bin.
+    # NOTE: These Python harnesses expect git and bash in /usr/bin.
     "--skip=collection_workflows"
+    "--skip=mcp_workflows"
   ];
 
   postInstall = ''
