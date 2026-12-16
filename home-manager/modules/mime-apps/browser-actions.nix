@@ -6,11 +6,32 @@
   ...
 }:
 let
+  iconTheme = config.gtk.iconTheme;
+  heliumBaseIcon =
+    pkgs.runCommand "helium-base.png"
+      {
+        nativeBuildInputs = [
+          pkgs.imagemagick
+          pkgs.librsvg
+        ];
+        iconName = "helium";
+        themeRoot = lib.optionalString (
+          iconTheme != null && iconTheme.package != null
+        ) "${iconTheme.package}/share/icons";
+        themeName = lib.optionalString (iconTheme != null) iconTheme.name;
+        fallbackIcon = "${osConfig.system.path}/share/icons/hicolor/256x256/apps/helium.png";
+      }
+      ''
+        sh ${./resolve-icon.sh}
+      '';
+
   # NOTE: Chromium profiles share one process and one Wayland app-id; separate
   # user data dirs + --class give each profile its own app-id for niri rules.
+  # Distinct icon names avoid being shadowed by the active icon theme's `helium`.
   heliumProfiles = {
     helium = {
       name = "Helium (Personal)";
+      icon = "helium-personal";
       args = [ ];
       tint = [
         "-channel"
@@ -24,6 +45,7 @@ let
     };
     helium-alipes = {
       name = "Helium (Alipes)";
+      icon = "helium-alipes";
       args = [
         "--user-data-dir=${config.xdg.configHome}/net.imput.helium-alipes"
         "--profile-directory=Profile 1"
@@ -58,7 +80,7 @@ let
         inherit (profile) args;
         overrides = {
           Name = profile.name;
-          Icon = class;
+          Icon = profile.icon;
           StartupWMClass = class;
         };
       }
@@ -88,10 +110,10 @@ in
       }
     ) browsers
     // lib.mapAttrs' (
-      class: profile:
-      lib.nameValuePair "icons/hicolor/256x256/apps/${class}.png" {
-        source = pkgs.runCommand "${class}.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-          magick ${osConfig.system.path}/share/icons/hicolor/256x256/apps/helium.png \
+      _: profile:
+      lib.nameValuePair "icons/hicolor/256x256/apps/${profile.icon}.png" {
+        source = pkgs.runCommand "${profile.icon}.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+          magick ${heliumBaseIcon} \
             ${lib.escapeShellArgs profile.tint} "png:$out"
         '';
       }
