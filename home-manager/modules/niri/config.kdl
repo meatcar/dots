@@ -193,12 +193,10 @@ window-rule {
 }
 window-rule {
     match app-id="^amp-desktop-personal$"
-    match app-id=r#"^chrome-ampcode\.com__-Ardia-Amp$"#
     open-on-workspace "me"
 }
 window-rule {
     match app-id="^amp-desktop-work$"
-    match app-id=r#"^chrome-ampcode\.com__-Ardia-Amp-Alipes$"#
     open-on-workspace "work"
 }
 window-rule {

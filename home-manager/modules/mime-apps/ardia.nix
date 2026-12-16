@@ -8,29 +8,33 @@ let
   # The CLI installed by Ardia is also called "ardia". Always launch the browser.
   browser = "${config.home.profileDirectory}/bin/ardia";
   icon = "${config.home.path}/share/icons/hicolor/256x256/apps/ardia.png";
-  data = "${config.xdg.dataHome}/ardia";
-
-  # The GPUI shell ignores --incognito and --app. Each WebUI launcher needs
-  # its own user data directory so an existing window can't consume its flags.
-  webui =
-    dir:
-    ''${browser} --ardia-shell=webui --no-first-run --no-default-browser-check "--user-data-dir=${data}/${dir}"'';
+  privateData = "${config.xdg.dataHome}/ardia/private";
 
   desktop = args: {
     source = "${pkgs.makeDesktopItem args}/share/applications/${args.name}.desktop";
   };
 
-  # Keep the original standalone Amp profile and Wayland ID for Personal.
+  ampLauncher = pkgs.writeShellApplication {
+    name = "ardia-amp";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.libnotify
+    ];
+    text = builtins.readFile ./ardia-amp.sh;
+  };
+
+  # Ardia names non-default Chromium directories after the stable profile ID.
+  appId = app: "chrome-ampcode.com__-${lib.replaceStrings [ " " ] [ "_" ] app.profile}";
   amp = {
     personal = {
       label = "Personal";
-      directory = "ampcode";
-      profile = "Ardia-Amp";
+      profile = "Default";
+      workspace = "me";
     };
     work = {
       label = "Alipes";
-      directory = "ampcode-alipes";
-      profile = "Ardia-Amp-Alipes";
+      profile = "Profile p-mxqd5dmgxxh8-n";
+      workspace = "work";
     };
   };
 in
@@ -58,19 +62,19 @@ in
       ];
       actions.new-private-window = {
         name = "New Private Window";
-        exec = "${webui "private"} --incognito %U";
+        exec = ''${browser} --ardia-shell=webui --no-first-run --no-default-browser-check "--user-data-dir=${privateData}" --incognito %U'';
       };
     };
   }
   // lib.mapAttrs' (
     account: app:
     let
-      id = "chrome-ampcode.com__-${app.profile}";
+      id = appId app;
     in
     lib.nameValuePair "applications/${id}.desktop" (desktop {
       name = id;
       desktopName = "Amp (Ardia · ${app.label})";
-      exec = "${webui "apps/${app.directory}"} --profile-directory=${app.profile} --app=https://ampcode.com/";
+      exec = ''${lib.getExe ampLauncher} "${browser}" "${app.profile}"'';
       icon = "amp-ardia-${account}";
       startupWMClass = id;
       categories = [ "Development" ];
@@ -94,4 +98,13 @@ in
       '';
     }
   ) amp;
+
+  xdg.configFile."niri/extra-config.kdl".text = lib.mkAfter (
+    lib.concatMapStrings (app: ''
+      window-rule {
+          match app-id=r#"^${lib.escapeRegex (appId app)}$"#
+          open-on-workspace "${app.workspace}"
+      }
+    '') (builtins.attrValues amp)
+  );
 }
