@@ -5,6 +5,7 @@
 }:
 let
   upstream = pkgs.netdata;
+  connectivity = pkgs.callPackage ./connectivity.nix { };
   # NOTE: go.d runs ndsudo from its build-time PluginsDir, the cached store
   # path where ndsudo is not setuid. Rebuild only go.d, pointed at the setuid
   # wrapper dir the NixOS module manages. The rest matches upstream's ldflags.
@@ -73,6 +74,7 @@ in
     enable = true;
     enableAnalyticsReporting = false;
     package = netdata;
+    extraPluginPaths = [ "${connectivity}/bin" ];
     extraNdsudoPackages = [
       pkgs.nvme-cli
       pkgs.smartmontools
@@ -86,6 +88,7 @@ in
       # anomaly detection only flagged routine desktop events; not worth its memory
       ml.enabled = "no";
       plugins = {
+        connectivity = "yes";
         tc = "no"; # no traffic shaping on this laptop
         freeipmi = "no"; # no BMC
         "charts.d" = "no"; # legacy bash collectors, all superseded by go.d
@@ -111,6 +114,7 @@ in
         ];
       };
       "health.d/user-units.conf" = ./health.d/user-units.conf;
+      "health.d/connectivity.conf" = ./health.d/connectivity.conf;
       "health.d/sensors.conf" = ./health.d/sensors.conf;
       "health.d/severe.conf" = ./health.d/severe.conf;
       "health.d/smart.conf" = ./health.d/smart.conf;
@@ -119,6 +123,9 @@ in
       "health_alarm_notify.conf" = ./health_alarm_notify.conf;
     };
   };
+
+  # liboping uses the same raw ICMP capability as the WireGuard check.
+  systemd.services.netdata.serviceConfig.AmbientCapabilities = [ "CAP_NET_RAW" ];
 
   # netdata's sys_class_power_supply collector has no per-device exclude.
   # The Lenovo TrackPoint Keyboard II HID battery returns ENODATA when idle,

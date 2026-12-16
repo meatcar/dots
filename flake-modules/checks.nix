@@ -17,6 +17,7 @@ _: {
         '';
       }
       // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        netdata-connectivity = pkgs.callPackage ../modules/netdata/connectivity.nix { };
         watson-hooks = pkgs.runCommand "watson-hooks" { } ''
           sh ${../scripts/tests/watson-hooks.sh} \
             ${../modules/impermanence/check-live-mounts.sh} \

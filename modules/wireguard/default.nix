@@ -31,8 +31,4 @@
 
   # NOTE: peer can handshake but forward nothing; stock ping alerts detect it
   services.netdata.configDir."go.d/ping.conf" = ./egress-ping.conf;
-  # NOTE: raw ICMP; upstream installs set this on go.d.plugin with setcap
-  systemd.services.netdata.serviceConfig = lib.mkIf config.services.netdata.enable {
-    AmbientCapabilities = [ "CAP_NET_RAW" ];
-  };
 }
