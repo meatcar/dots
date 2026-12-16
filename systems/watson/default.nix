@@ -16,6 +16,7 @@
     ../../modules/secureboot
     ../../modules/ddc
     ../../modules/fc660c-hasu
+    ../../modules/insta360-link2
     ../../modules/backup
     ../../modules/laptop
     ../../modules/nix-ld
