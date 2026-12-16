@@ -44,6 +44,7 @@ in
     ../../modules/webapp-icons
     ../../modules/voice
     ../../modules/netdata-notify
+    ../../modules/worktree-dedup
     ../../modules/searxng
     ../../modules/qbittorrent
     ../../modules/figma-agent

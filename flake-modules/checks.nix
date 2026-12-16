@@ -23,6 +23,10 @@ _: {
             ${../modules/laptop/sleep/hibernate-prep.sh}
           touch "$out"
         '';
+        worktree-dedup = pkgs.runCommand "worktree-dedup-check" { } ''
+          ${pkgs.python3}/bin/python3 -B -m unittest discover -s ${../home-manager/modules/worktree-dedup}
+          touch "$out"
+        '';
       };
     };
 }
