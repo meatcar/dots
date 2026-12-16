@@ -3,6 +3,7 @@ _: {
     { pkgs, ... }:
     {
       checks = {
+        ai-commit-trailers = pkgs.callPackage ../home-manager/modules/ai/commit-trailers/tests.nix { };
         amp-accounts = pkgs.callPackage ../home-manager/modules/ai/amp/tests.nix { };
         audio-record = pkgs.callPackage ../home-manager/modules/audio-record/tests.nix { };
 

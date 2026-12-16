@@ -11,6 +11,7 @@
     ../opencode
     ./amp
     ./antigravity
+    ./commit-trailers
     ./nono
   ];
 

@@ -36,7 +36,7 @@ in
     in
     {
       enable = true;
-      package = pkgs.jujutsu;
+      package = lib.mkDefault pkgs.jujutsu;
       settings = {
         signing = {
           behavior = "drop";
@@ -249,6 +249,7 @@ in
                 "-c"
                 ''
                   set -eu
+                  export NO_AGENT_TRAILERS=1
                   rm -f "$right/JJ-INSTRUCTIONS"
                   git -C "$left" init -q
                   git -C "$left" add -A
