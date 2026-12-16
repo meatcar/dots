@@ -5,15 +5,6 @@
   ...
 }:
 let
-  python = pkgs.python3.withPackages (ps: [
-    ps.dbus-python
-    ps.pygobject3
-  ]);
-  screensaver-proxy = pkgs.runCommand "gnome-screensaver-proxy" { } ''
-    mkdir -p $out/bin
-    cp ${./screensaver-proxy.py} $out/bin/gnome-screensaver-proxy
-    chmod +x $out/bin/gnome-screensaver-proxy
-  '';
   op-request = pkgs.writeShellApplication {
     name = "op-request";
     runtimeInputs = with pkgs; [
@@ -69,7 +60,9 @@ in
       Before = [ "1password.service" ];
     };
     Service = {
-      ExecStart = "${python}/bin/python3 ${screensaver-proxy}/bin/gnome-screensaver-proxy";
+      Type = "dbus";
+      BusName = "org.gnome.ScreenSaver";
+      ExecStart = lib.getExe pkgs.gnome-screensaver-proxy;
       Restart = "on-failure";
       RestartSec = 5;
     };
