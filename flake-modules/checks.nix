@@ -3,6 +3,9 @@ _: {
     { pkgs, ... }:
     {
       checks = {
+        amp-accounts = pkgs.callPackage ../home-manager/modules/ai/amp/tests.nix { };
+        audio-record = pkgs.callPackage ../home-manager/modules/audio-record/tests.nix { };
+
         bun-brotli = pkgs.runCommand "bun-brotli" { } ''
           ${pkgs.bun}/bin/bun ${../scripts/tests/brotli-invalid-input.cjs}
           touch $out

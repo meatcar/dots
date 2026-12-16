@@ -14,24 +14,26 @@ let
       inherit hash;
     };
 in
-writers.writePython3Bin "parakeet-transcribe" {
-  flakeIgnore = [
-    "E501" # ruff-format line length
-    "W503"
-  ];
-  makeWrapperArgs = [
-    "--prefix"
-    "PATH"
-    ":"
-    (lib.makeBinPath [
-      ffmpeg
-      parakeet-cpp
-    ])
-    "--set-default"
-    "PARAKEET_ASR_MODEL"
-    (model "phonon-2.5-english-q8_0.gguf" "sha256-xIT2c+eHN2GjHDjCYpr+CXXfsgJSknMP69k/Y1SJrXA=")
-    "--set-default"
-    "PARAKEET_DIAR_MODEL"
-    (model "nemotron-3-diarization-q8_0.gguf" "sha256-dsW7H7INgnBhQq0ydpt6tJbSRYSJRzoAD9cHTFLO7CI=")
-  ];
-} (builtins.readFile ./parakeet_transcribe.py)
+lib.addMetaAttrs { inherit (parakeet-cpp.meta) platforms; } (
+  writers.writePython3Bin "parakeet-transcribe" {
+    flakeIgnore = [
+      "E501" # ruff-format line length
+      "W503"
+    ];
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [
+        ffmpeg
+        parakeet-cpp
+      ])
+      "--set-default"
+      "PARAKEET_ASR_MODEL"
+      (model "phonon-2.5-english-q8_0.gguf" "sha256-xIT2c+eHN2GjHDjCYpr+CXXfsgJSknMP69k/Y1SJrXA=")
+      "--set-default"
+      "PARAKEET_DIAR_MODEL"
+      (model "nemotron-3-diarization-q8_0.gguf" "sha256-dsW7H7INgnBhQq0ydpt6tJbSRYSJRzoAD9cHTFLO7CI=")
+    ];
+  } (builtins.readFile ./parakeet_transcribe.py)
+)

@@ -138,49 +138,14 @@
 
   outputs =
     inputs:
-    let
-      nixpkgsConfig = {
-        config = {
-          allowUnfree = true;
-        };
-        overlays = [
-          (final: _prev: {
-            amp-desktop = final.callPackage ./pkgs/amp-desktop { };
-            aw-watcher-tmux = final.callPackage ./pkgs/aw-watcher-tmux { };
-            darkman-nvim = final.callPackage ./pkgs/darkman-nvim { };
-            forgemap = final.callPackage ./pkgs/forgemap { };
-            helium = final.callPackage ./pkgs/helium { };
-            hrd = final.callPackage ./pkgs/hrd { };
-            insta360-linux = final.callPackage ./pkgs/insta360-linux { };
-            opensessions = final.callPackage ./pkgs/opensessions { };
-            osc7-yazi = final.callPackage ./pkgs/osc7-yazi { };
-            parakeet-cpp = final.callPackage ./pkgs/parakeet-cpp { };
-            parakeet-transcribe = final.callPackage ./pkgs/parakeet-transcribe { };
-            pipewire-control-center = final.callPackage ./pkgs/pipewire-control-center { };
-            qe-mac-apid = final.callPackage ./pkgs/qe-mac-apid { };
-          })
-        ];
-      };
-      unstableFor =
-        system:
-        import (
-          if inputs.nixpkgs.lib.hasSuffix "-darwin" system then
-            inputs.nixpkgs-unstable-darwin
-          else
-            inputs.nixpkgs-unstable
-        ) ({ inherit system; } // nixpkgsConfig);
-    in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      _module.args = {
-        inherit nixpkgsConfig unstableFor;
-      };
-
       systems = [
         "x86_64-linux"
         "aarch64-darwin"
       ];
 
       imports = [
+        ./flake-modules/pkgs.nix
         ./flake-modules/devshell.nix
         ./flake-modules/treefmt.nix
         ./flake-modules/checks.nix
@@ -188,30 +153,5 @@
         ./flake-modules/darwin.nix
         ./flake-modules/home.nix
       ];
-
-      perSystem =
-        {
-          pkgs,
-          system,
-          lib,
-          ...
-        }:
-        {
-          # expose nixpkgs + overlays for CLI use via nix
-          # e.g. `nix search . <query>`, `nix run dots#nvim`
-          _module.args.pkgs =
-            import (if lib.hasSuffix "-darwin" system then inputs.nixpkgs-darwin else inputs.nixpkgs)
-              (
-                {
-                  inherit system;
-                }
-                // nixpkgsConfig
-              );
-
-          legacyPackages = pkgs;
-          checks.amp-accounts = pkgs.callPackage ./home-manager/modules/ai/amp/tests.nix { };
-          checks.audio-record = pkgs.callPackage ./home-manager/modules/audio-record/tests.nix { };
-          checks.parakeet-transcribe = pkgs.callPackage ./pkgs/parakeet-transcribe/tests.nix { };
-        };
     };
 }
