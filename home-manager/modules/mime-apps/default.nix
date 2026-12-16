@@ -14,15 +14,16 @@ let
   nvim = "nvim.desktop"; # the "Neovim wrapper" (Terminal=true) desktop entry
   onlyoffice = "onlyoffice-desktopeditors.desktop";
 
-  # NOTE: order sets Junction positions for keys 1…9.
+  # Pin both Helium profiles to Junction keys 1 and 2, then sort by display name.
   browsers = [
-    "zen-beta.desktop"
     "helium.desktop"
     "helium-alipes.desktop"
+    "ardia.desktop"
     "chromium-browser.desktop"
-    "vivaldi-stable.desktop"
     "microsoft-edge.desktop"
-    "org.gnome.Epiphany.desktop"
+    "vivaldi-stable.desktop"
+    "org.gnome.Epiphany.desktop" # Web
+    "zen-beta.desktop"
   ];
   webTypes = [
     "x-scheme-handler/http"
@@ -122,7 +123,10 @@ let
   ];
 in
 {
-  imports = [ ./browser-actions.nix ];
+  imports = [
+    ./browser-actions.nix
+    ./ardia.nix
+  ];
 
   home.sessionVariables = {
     BROWSER = browser;

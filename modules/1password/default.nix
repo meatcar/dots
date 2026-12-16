@@ -12,6 +12,7 @@ _: {
         zen
         chrome
         helium
+        ardia
       ''; # or just "zen" if you use unwrapped package
       mode = "0755";
     };

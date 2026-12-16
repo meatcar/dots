@@ -356,6 +356,19 @@
       ".config/quadlet-nix"
 
       # browsers
+      {
+        directory = ".config/ardia";
+        mode = "0700";
+      }
+      {
+        directory = ".local/share/ardia";
+        mode = "0700";
+      }
+      # Ardia keeps the Chromium profile and session in its GPUI data directory.
+      {
+        directory = ".local/share/ardia-gpui";
+        mode = "0700";
+      }
       ".local/share/webkitgtk-6.0"
       ".cache/epiphany"
       ".local/share/epiphany"

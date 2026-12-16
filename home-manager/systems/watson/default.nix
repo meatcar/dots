@@ -101,6 +101,7 @@ in
     ffmpeg
     # dev
     cloudflared
+    (ardia.override { commandLineArgs = chromiumFlags; })
     (microsoft-edge.override { commandLineArgs = chromiumFlags; })
     weave
     vivaldi-ffmpeg-codecs
