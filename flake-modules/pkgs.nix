@@ -1,54 +1,48 @@
 { inputs, lib, ... }:
 let
-  # Each package owns its default.nix and, optionally, a sibling tests.nix.
-  packageFiles =
-    lib.concatMapAttrs (
-      name: type:
-      let
-        file = ../pkgs + "/${name}/default.nix";
-      in
-      lib.optionalAttrs (type == "directory" && builtins.pathExists file) { ${name} = file; }
+  names = builtins.attrNames (
+    lib.filterAttrs (
+      name: type: type == "directory" && builtins.pathExists ../pkgs/${name}/default.nix
     ) (builtins.readDir ../pkgs)
-    // {
-      t3-sync-amp-acp = ../home-manager/modules/t3/package.nix;
-    };
+  );
 
-  overlay = final: _prev: lib.mapAttrs (_: file: final.callPackage file { }) packageFiles;
+  overlay = final: _prev: lib.genAttrs names (name: final.callPackage ../pkgs/${name} { });
+
+  packageModule = name: {
+    perSystem =
+      { pkgs, ... }:
+      let
+        pkg = pkgs.${name};
+        check = ../pkgs/${name}/checks.nix;
+      in
+      {
+        packages = lib.optionalAttrs (lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) { ${name} = pkg; };
+        checks = lib.optionalAttrs (builtins.pathExists check) { ${name} = pkgs.callPackage check { }; };
+      };
+  };
 
   nixpkgsConfig = {
     config.allowUnfree = true;
     overlays = [ overlay ];
   };
 
-  pkgsFor = source: system: import source ({ inherit system; } // nixpkgsConfig);
-  unstableFor =
-    system:
-    pkgsFor (
-      if lib.hasSuffix "-darwin" system then inputs.nixpkgs-unstable-darwin else inputs.nixpkgs-unstable
-    ) system;
+  pkgsFor =
+    linux: darwin: system:
+    import (if lib.hasSuffix "-darwin" system then darwin else linux) (
+      { inherit system; } // nixpkgsConfig
+    );
+  stableFor = pkgsFor inputs.nixpkgs inputs.nixpkgs-darwin;
+  unstableFor = pkgsFor inputs.nixpkgs-unstable inputs.nixpkgs-unstable-darwin;
 in
 {
+  imports = map packageModule names;
   _module.args = { inherit nixpkgsConfig unstableFor; };
   flake.overlays.default = overlay;
 
   perSystem =
     { pkgs, system, ... }:
-    let
-      tests = lib.mapAttrs (_: file: builtins.dirOf file + "/tests.nix") packageFiles;
-    in
     {
-      _module.args.pkgs = pkgsFor (
-        if lib.hasSuffix "-darwin" system then inputs.nixpkgs-darwin else inputs.nixpkgs
-      ) system;
-
-      packages = lib.filterAttrs (_: pkg: lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) (
-        builtins.intersectAttrs packageFiles pkgs
-      );
-      checks = lib.mapAttrs (_: file: pkgs.callPackage file { }) (
-        lib.filterAttrs (_: file: builtins.pathExists file) tests
-      );
-
-      # Keep the complete package set searchable via `nix search .`.
+      _module.args.pkgs = stableFor system;
       legacyPackages = pkgs;
     };
 }
