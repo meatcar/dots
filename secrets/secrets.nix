@@ -36,4 +36,6 @@ in
   "nixbuildKey.age".publicKeys = systems;
   # tracker dynamic-ip endpoint + session cookie, as a curl config
   "dynip.age".publicKeys = users;
+  # Bearer token for git-push-watch WebSocket subscriber
+  "gitPushSubscriberToken.age".publicKeys = users;
 }

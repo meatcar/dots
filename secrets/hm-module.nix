@@ -14,6 +14,10 @@
   };
   age.secrets.nixConfAccessTokens.file = ./nixConfAccessTokens.age;
   age.secrets.dynip.file = ./dynip.age;
+  age.secrets.gitPushSubscriberToken = {
+    file = ./gitPushSubscriberToken.age;
+    mode = "0400";
+  };
 
   nix.extraOptions = ''
     !include ${config.age.secrets.nixConfAccessTokens.path}

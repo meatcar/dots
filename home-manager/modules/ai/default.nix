@@ -13,6 +13,7 @@
     ./antigravity
     ./commit-trailers
     ./nono
+    ./skills-sync
   ];
 
   options.me.llms.agents = lib.mkOption {
