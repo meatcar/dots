@@ -87,7 +87,6 @@ in
 
   home.packages = with pkgs; [
     pciutils
-    code-cursor
     slack
     calibre
     onlyoffice-desktopeditors

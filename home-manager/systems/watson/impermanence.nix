@@ -235,8 +235,6 @@
 
       # ai
       ".config/github-copilot"
-      ".cursor"
-      ".config/Cursor"
       ".gemini"
       ".config/Antigravity"
       ".claude"
