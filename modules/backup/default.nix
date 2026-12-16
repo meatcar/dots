@@ -139,10 +139,10 @@ in
       "/persist/home/meatcar/.vscode/extensions"
       "/persist/home/meatcar/.codex/packages"
       "/persist/home/meatcar/.codex/.tmp"
-      "/persist/home/meatcar/.paseo/models"
       "/persist/home/meatcar/.config/**/Cache"
       "/persist/home/meatcar/.config/**/Code Cache"
       "/persist/home/meatcar/.config/**/GPUCache"
+      "/persist/home/meatcar/.config/**/GPUPersistentCache"
       "/persist/home/meatcar/.config/**/Service Worker/CacheStorage"
       "/persist/home/meatcar/.config/**/Service Worker/ScriptCache"
       "/persist/home/meatcar/.config/**/*ShaderCache"
@@ -175,6 +175,9 @@ in
       ".Trash-1000"
       ".git/objects/.tmp*"
       ".git/objects/pack/tmp_pack_*"
+      # SQLite WAL shared-memory indexes: regenerated on open, vanish mid-scan (restic exit 3)
+      "*.sqlite-shm"
+      "*.db-shm"
 
       "/persist/var/lib/private/ollama/models"
       "/persist/var/lib/libvirt/images"
