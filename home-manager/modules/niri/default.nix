@@ -32,11 +32,6 @@ let
     ];
     text = builtins.readFile ./screen-record.sh;
   };
-  float-follow = pkgs.writeShellApplication {
-    name = "niri-float-follow";
-    runtimeInputs = [ pkgs.jq ];
-    text = builtins.readFile ./float-follow.sh;
-  };
   focus-mode = pkgs.writeShellApplication {
     name = "niri-focus-mode";
     runtimeInputs = [ pkgs.jq ];
@@ -111,15 +106,16 @@ in
       config.me.fileManager == "dolphin"
     ) "org.freedesktop.impl.portal.FileChooser=kde"}
   '';
-  systemd.user.services.niri-float-follow = {
+  systemd.user.services.niri-workspaces = {
     Unit = {
-      Description = "Keep floating niri windows on the active workspace";
+      Description = "Keep floats on the active Niri workspace and place Ardia profiles";
       After = [ "niri.service" ];
       BindsTo = [ "niri.service" ];
     };
     Service = {
-      ExecStart = lib.getExe float-follow;
+      ExecStart = lib.getExe pkgs.niri-workspaces;
       Restart = "on-failure";
+      RestartSec = 3;
     };
     Install.WantedBy = [ "niri.service" ];
   };

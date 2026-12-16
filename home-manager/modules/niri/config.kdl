@@ -173,8 +173,7 @@ recent-windows {
 window-rule {
     open-focused true
 }
-// Floating windows are sticky (they follow you across workspaces, see
-// float-follow.sh).
+// The niri-workspaces service keeps floats on the active workspace per output.
 window-rule {
     match is-floating=true
     shadow { on; }
@@ -194,10 +193,12 @@ window-rule {
 }
 window-rule {
     match app-id="^amp-desktop-personal$"
+    match app-id=r#"^chrome-ampcode\.com__-Ardia-Amp$"#
     open-on-workspace "me"
 }
 window-rule {
     match app-id="^amp-desktop-work$"
+    match app-id=r#"^chrome-ampcode\.com__-Ardia-Amp-Alipes$"#
     open-on-workspace "work"
 }
 window-rule {
