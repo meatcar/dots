@@ -20,7 +20,7 @@ jobs:
       - name: Identify Nix cache
         id: nix-cache
         run: echo "prefix=nix-${{ runner.os }}-$(nix --version | sha256sum | cut -c1-16)-" >> "$GITHUB_OUTPUT"
-      - uses: nix-community/cache-nix-action@106bba72ed8e29c8357661199511ef07790175e9 # v7
+      - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7
         with:
           primary-key: ${{ steps.nix-cache.outputs.prefix }}${{ hashFiles('./flake.nix', './flake-modules/**/*.nix', './flake.lock') }}
           restore-prefixes-first-match: ${{ steps.nix-cache.outputs.prefix }}
