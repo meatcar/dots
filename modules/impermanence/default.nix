@@ -40,7 +40,13 @@ in
     description = "Rollback BTRFS root subvolume to a fresh state";
     wantedBy = [ "initrd.target" ];
     before = [ "sysroot.mount" ];
-    after = [ "systemd-cryptsetup@${luksName}.service" ];
+    after = [
+      "systemd-cryptsetup@${luksName}.service"
+      # Never mount /dev/mapper/crypted before hibernate resume has tried to
+      # open it exclusively; racing it causes PM: Image not found (code -16 / EBUSY)
+      # and wipes @rootfs on a cold boot instead of resuming.
+      "systemd-hibernate-resume.service"
+    ];
     unitConfig.DefaultDependencies = "no";
     serviceConfig.Type = "oneshot";
 
