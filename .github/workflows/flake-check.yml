@@ -20,6 +20,16 @@ jobs:
       - name: Identify Nix cache
         id: nix-cache
         run: echo "prefix=nix-${{ runner.os }}-$(nix --version | sha256sum | cut -c1-16)-" >> "$GITHUB_OUTPUT"
+      # The restore merge assumes upstream Nix's 9-column ValidPaths, but
+      # Determinate Nix adds `provenance`, so every cache hit fails
+      # (nix-community/cache-nix-action#372). Hide the column during the
+      # merge; forgetting its migration afterwards makes Nix add it back.
+      - name: Hide provenance column from cache merge
+        run: |
+          db=/nix/var/nix/db/db.sqlite
+          if sudo sqlite3 "$db" "select 1 from pragma_table_info('ValidPaths') where name = 'provenance'" | grep -q 1; then
+            sudo sqlite3 "$db" 'alter table ValidPaths drop column provenance'
+          fi
       - uses: nix-community/cache-nix-action@106bba72ed8e29c8357661199511ef07790175e9 # v7
         with:
           primary-key: ${{ steps.nix-cache.outputs.prefix }}${{ hashFiles('./flake.nix', './flake-modules/**/*.nix', './flake.lock') }}
@@ -29,6 +39,8 @@ jobs:
           purge-prefixes: nix-${{ runner.os }}-
           purge-created: 0
           purge-last-accessed: P1DT12H
+      - name: Let Nix restore provenance column
+        run: sudo sqlite3 /nix/var/nix/db/db.sqlite "delete from SchemaMigrations where migration = '20241024-provenance'"
 
       - name: SSH key for private flake inputs
         env:
