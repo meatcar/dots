@@ -174,8 +174,15 @@ class RecordingTest(unittest.TestCase):
         self.assertEqual([p.suffix for p in self.out.iterdir()], [".opus"])
 
     def test_sigterm_saves_unlimited_recording(self):
-        proc = self.start()
-        time.sleep(1)
+        tmp = self.root / "tmp"
+        tmp.mkdir()
+        proc = self.start(TMPDIR=str(tmp))
+        # Stop only once both recorders have written audio.
+        deadline = time.monotonic() + 30
+        while len(list(tmp.glob("audio-record-*/*.wav"))) < 2:
+            self.assertIsNone(proc.poll(), "recorder exited before recording")
+            self.assertLess(time.monotonic(), deadline, "recording never started")
+            time.sleep(0.05)
         proc.send_signal(signal.SIGTERM)
         output, _ = proc.communicate(timeout=30)
         self.assertEqual(proc.returncode, 0, output)
