@@ -5,10 +5,7 @@ on:
 
 jobs:
   check:
-    runs-on:
-      # NOTE: evaluating every host unpacks several nixpkgs trees; the default 10 GiB temp disk fills up
-      - sprinters:aws:ubuntu-latest:spot=auto:temp=gp3/32
-      - ${{ github.run_id }}-${{ github.run_attempt }}-flake-check
+    runs-on: ubicloud-standard-4
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -35,10 +32,9 @@ jobs:
           primary-key: ${{ steps.nix-cache.outputs.prefix }}${{ hashFiles('./flake.nix', './flake-modules/**/*.nix', './flake.lock') }}
           restore-prefixes-first-match: ${{ steps.nix-cache.outputs.prefix }}
           gc-max-store-size-linux: 1G
-          purge: true
-          purge-prefixes: nix-${{ runner.os }}-
-          purge-created: 0
-          purge-last-accessed: P1DT12H
+          # Ubicloud serves actions/cache from its own backend, which the
+          # GitHub cache API can't purge.
+          purge: false
       - name: Let Nix restore provenance column
         run: sudo sqlite3 /nix/var/nix/db/db.sqlite "delete from SchemaMigrations where migration = '20241024-provenance'"
 
