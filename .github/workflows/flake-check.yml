@@ -8,6 +8,9 @@ jobs:
     runs-on: ubicloud-standard-4
 
     steps:
+      # The amp-accounts check runs bubblewrap, which AppArmor blocks by default.
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
         with:
