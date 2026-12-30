@@ -80,6 +80,12 @@ in
               };
             };
           };
+          # NOTE: skip centralized and in-repo worktree directories across all runners.
+          config.runner.exclude = [
+            ".worktrees"
+            "**/.claude/worktrees"
+            "**/.agents/worktrees"
+          ];
         }
       )
     );
@@ -131,6 +137,21 @@ in
     home.packages = builtins.attrValues wrappers;
     systemd.user.services = lib.mapAttrs' (
       name: profile:
+      let
+        # NOTE: skip any directory owned by another profile's runner beneath this one.
+        runnerRoot = lib.removeSuffix "/" profile.runner.directory;
+        nestedRunnerDirs = lib.pipe profiles [
+          (lib.filterAttrs (
+            otherName: other:
+            otherName != name
+            && other.runner.directory != null
+            && lib.hasPrefix "${runnerRoot}/" other.runner.directory
+          ))
+          builtins.attrValues
+          (map (other: other.runner.directory))
+        ];
+        excludes = lib.unique (profile.runner.exclude ++ nestedRunnerDirs);
+      in
       lib.nameValuePair "amp-runner-${name}" {
         Unit = {
           Description = "Amp ${name} runner";
@@ -181,7 +202,7 @@ in
             ++ lib.concatMap (pattern: [
               "--discover-exclude"
               pattern
-            ]) profile.runner.exclude
+            ]) excludes
           );
           Environment = [ "AMP_SKIP_UPDATE_CHECK=1" ];
           Restart = "always";
