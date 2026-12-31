@@ -124,6 +124,23 @@ in
               )
             )
           '';
+          workspace_list = ''
+            label(if(current_workspace, "current_workspace"),
+              concat(
+                name,
+                if(current_workspace, " (current)"),
+                ": ",
+                separate("  ",
+                  if(root, label("path", root.absolute())),
+                  format_commit_summary_with_refs(
+                    target,
+                    format_commit_ref_names(target.bookmarks()),
+                  ),
+                ),
+                "\n",
+              )
+            )
+          '';
         };
         aliases = {
           # source: https://github.com/jj-vcs/jj/discussions/5568#discussioncomment-13034102
@@ -333,6 +350,19 @@ in
               "${config.home.homeDirectory}/git/hub/alipes"
             ];
             user.email = "denysp@alipes.com";
+          }
+          {
+            # NOTE: watson also mounts gitRoot at ~/git, and jj does not resolve mounts.
+            # Disable Watchman in ephemeral workspaces so they do not leak persistent
+            # watch roots or snapshot triggers.
+            "--when".workspaces = lib.unique [
+              "${config.me.gitRoot}/.worktrees"
+              "${config.home.homeDirectory}/git/.worktrees"
+            ];
+            fsmonitor = {
+              backend = "none";
+              watchman.register-snapshot-trigger = false;
+            };
           }
         ];
       };

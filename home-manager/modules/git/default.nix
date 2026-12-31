@@ -55,6 +55,7 @@ in
     settings = {
       user.signingKey = config.me.signing.key;
       commit.template = "${gitmessage}";
+      worktree.useRelativePaths = true;
 
       gpg = {
         format = "ssh";

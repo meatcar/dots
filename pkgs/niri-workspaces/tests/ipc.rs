@@ -67,6 +67,7 @@ fn follows_only_same_output_and_routes_atomic_session_updates() {
     emit(json!({"WindowsChanged":{"windows":[
         window(1,10,true), window(2,12,true), window(3,999,true), window(4,10,false)
     ]}}));
+    emit(json!({"EventFromNewerNiri":{}}));
     let activate = |id| json!({"WorkspaceActivated":{"id":id,"focused":false}});
     emit(activate(999));
     emit(activate(11));

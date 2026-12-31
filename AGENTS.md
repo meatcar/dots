@@ -52,5 +52,6 @@ Safety:
 
 - Don't edit encrypted files without keys. Use agenix/ragenix patterns.
 - Don't commit secrets or build outputs.
+- Public repo: keep personal usage context and unrelated private/local tooling or harness names out of generic commits, code comments, and docs; naming software actually being packaged or configured is fine.
 - Build the specific host you touched for verification.
 - When unsure: `nix flake check`, ask for target host, mirror closest config.

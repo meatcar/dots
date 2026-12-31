@@ -229,6 +229,10 @@ fn main() -> io::Result<()> {
             // systemd restarts the service and requests fresh snapshots.
             return Err(io::Error::other("Niri event stream ended"));
         }
-        desktop.event(serde_json::from_str(&line)?, &mut send)?;
+        // Each Niri release may add events, and new sessions replay some of them.
+        match serde_json::from_str(&line) {
+            Ok(event) => desktop.event(event, &mut send)?,
+            Err(e) => eprintln!("Skipping unreadable Niri event: {e}"),
+        }
     }
 }
